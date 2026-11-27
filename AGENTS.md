@@ -44,6 +44,10 @@ Stop and ask only when you can't continue without me, or before anything destruc
 - When several agents work in parallel, state file ownership up front so they do not collide.
 - When you end a turn while a delegate is still running, make the first line of your message say so, for example: "⏳ Still running: the worker is on the full test suite. I'll continue when it reports." Your turn ending shows the thread as finished, so the first line has to correct that, and the message must not read as a final summary. Name what is in progress, what it is waiting on, and what you will do next.
 
+# OpenRouter models
+
+OpenCode can run OpenRouter models (`openrouter/*`), billed per token to my key. Use them only when I ask for one in my own words. Never pick one through model routing, delegation, new threads, model switches, or `opencode run`. Before any call that runs one, tell me the model and wait for my approval. In Claude Code, a PreToolUse hook (`~/.claude/hooks/openrouter-sign-off.sh`) asks for that approval.
+
 # Visual and design work
 
 - Standing constraints: dark mode, true black (`#000`) background, white primary text. Information-dense, no decorative card/pill chrome, no light-gray subtitle lines above sections. Minimal copy. No em dashes.
