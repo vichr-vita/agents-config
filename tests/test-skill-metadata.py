@@ -15,6 +15,7 @@ from skill_metadata import read_skill_frontmatter
 USER_INVOKED = {
     "configure-agents",
     "director",
+    "ponytail-review",
     "setup-github-project",
     "ui-implement",
     "ui-init",

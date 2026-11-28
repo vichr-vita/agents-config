@@ -9,7 +9,7 @@ For every Git project with remotes, apply the `repo-sync` skill when starting or
 
 # Coding preferences - general
 
-- Prefer the simplest solution that meets the current requirements. Do not build for hypothetical future needs. Optimize when measurements or known constraints justify it.
+- Apply the `ponytail` skill to coding tasks. Optimize when measurements or known constraints justify it.
 - Introduce shared abstractions when the code represents the same concept and should change together. A little duplication is better than coupling unrelated behavior.
 - Make failures explicit. Do not swallow errors or return success-shaped defaults that hide a failure. Handle recoverable errors where there is enough context to recover.
 - Remove code and dependencies made obsolete by the current change. Keep unrelated cleanup outside the task's scope.
