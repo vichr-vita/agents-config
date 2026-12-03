@@ -30,7 +30,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 A test that verified a change has done its job. Committing it is a separate decision:
 
 - **Keep** a test when the behavior it pins will hold long-term. Each regression it catches is work saved.
-- **Delete** a test before committing when the behavior is likely to be respecified as the code is refactored, extended, or removed, or as business rules change. Kept, it is maintenance spent on behavior nobody means to keep. Delete it silently; the reply needs no list of dropped tests.
+- **Delete** a test before committing when the behavior is likely to be respecified as the code is refactored, extended, or removed, or as business rules change. Kept, it is maintenance spent on behavior nobody means to keep. Delete it without listing the dropped tests; "Report the evidence" below says how to cite it.
 - When only part of a behavior is volatile, keep a test on the stable part and leave the volatile detail unasserted.
 
 See [tests.md](tests.md#keep-or-discard) for examples.
@@ -48,4 +48,4 @@ Backfill coverage only when the user asks. Then aim targeted tests at underteste
 - **Red before green.** Write the failing test first. Confirm it fails for the intended reason. If it passes or fails for an unrelated reason, correct the test or reproduction before editing the implementation. Then write only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
-- **Report the evidence.** Name the failing-before test or executable check and the failure it produced.
+- **Report the evidence.** Name the failing-before test or executable check and the failure it produced. For a test you then delete, describe the behavior it checked instead of naming it, since it is not in the diff.
