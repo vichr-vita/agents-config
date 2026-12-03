@@ -75,3 +75,27 @@ test("calculateTotal sums line items", () => {
   expect(calculateTotal([{ price: 10 }, { price: 5 }])).toBe(15);
 });
 ```
+
+## Keep or Discard
+
+Keep a test when the behavior it pins will last. Discard it after it passes when the behavior is likely to be respecified.
+
+```typescript
+// KEEP: Extracting addresses from a PDF will always mean this
+test("extractEmails finds every address in a PDF", async () => {
+  const pdf = await loadFixture("contacts.pdf");
+  expect(await extractEmails(pdf)).toEqual(["billing@example.com", "jan@example.com"]);
+});
+
+// DISCARD after it passes: marketing rewrites this copy as it experiments
+test("new member gets the welcome message", async () => {
+  const sent = await onMemberJoin(newMember);
+  expect(sent.text).toBe("Welcome aboard, Ada! Pick a role in #roles.");
+});
+
+// KEEP: Every new member gets a greeting, whatever it says
+test("new member gets a greeting", async () => {
+  const sent = await onMemberJoin(newMember);
+  expect(sent.recipient).toBe(newMember.id);
+});
+```
