@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", wants integration tests, or asks for more test coverage.
 ---
 
 # Test-Driven Development
@@ -21,9 +21,21 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
+Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches, what it misses, and whether its behavior is stable enough to keep the tests (see below).
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
+
+## Which tests to keep
+
+A test that verified a change has done its job. Committing it is a separate decision:
+
+- **Keep** a test when the behavior it pins will hold long-term. Each regression it catches is work saved.
+- **Delete** a test before committing when the behavior is likely to be respecified as the code is refactored, extended, or removed, or as business rules change. Kept, it is maintenance spent on behavior nobody means to keep. Delete it silently; the reply needs no list of dropped tests.
+- When only part of a behavior is volatile, keep a test on the stable part and leave the volatile detail unasserted.
+
+See [tests.md](tests.md#keep-or-discard) for examples.
+
+Backfill coverage only when the user asks. Then aim targeted tests at undertested code that has been running correctly: its current behavior is proven and stable, which is what makes a test worth keeping. Each backfilled test still reads as a specification of that behavior.
 
 ## Anti-patterns
 
