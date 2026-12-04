@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Guidance for distinctive, intentional visual design and its verification when building or changing UI. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.
+description: Guidance for distinctive, intentional visual design and its verification when building or changing UI. Helps with aesthetic direction, typography, corner radius, and making choices that don't read as templated defaults.
 ---
 
 # Frontend Design
@@ -44,6 +44,13 @@ Project instructions take precedence over the calibration above, including black
 Make UI, layout, and copy decisions autonomously within the requested scope and established design system. Implement and verify them without requiring mocks, generated images, publication, or a user selection first. Use mocks or visual alternatives when the user requests them or when they help resolve a design problem. Ask only when missing information materially affects the outcome or the work exceeds the authorized scope.
 
 Test UI changes with focused Playwright checks in CI at narrow mobile widths, including WebKit. Check populated screens, long values, and open overlays for horizontal overflow and clipped content.
+
+## Corner geometry
+
+Derive every radius from geometry:
+
+- For a pill, or any element whose radius is half its height, apply the `pill-design` skill.
+- For a rounded element nested in a rounded container, such as a button in a card, compute its radius with [`references/concentric-radius.md`](references/concentric-radius.md).
 
 ## Restraint and self-critique
 
