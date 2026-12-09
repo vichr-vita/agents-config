@@ -35,7 +35,7 @@ A test that verified a change has done its job. Committing it is a separate deci
 
 See [tests.md](tests.md#keep-or-discard) for examples.
 
-Backfill coverage only when the user asks. Then aim targeted tests at undertested code that has been running correctly: its current behavior is proven and stable, which is what makes a test worth keeping. Each backfilled test still reads as a specification of that behavior.
+Backfill coverage only when the user asks. Then aim targeted tests at undertested code that has been running correctly: its current behavior is proven and stable, which is what makes a test worth keeping. Each backfilled test still reads as a specification of that behavior. A backfilled test passes on its first run, so it has never been red: break the code it guards (drop a check, flip a condition), confirm the test fails on that break, then restore the code.
 
 ## Anti-patterns
 
