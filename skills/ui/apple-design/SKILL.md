@@ -7,7 +7,7 @@ description: Apple-style interface design and fluid, physical motion for the web
 
 ## Local use
 
-Apply this guidance to the requested design or implementation task. Project instructions take precedence, including the required mock review before implementation, black backgrounds, white primary text, mobile viewport constraints, and limits on continuously repainting animations. Use translucent materials only when they fit those constraints.
+Apply this guidance to the requested design or implementation task. Project instructions take precedence, including the project's design language, mobile viewport constraints, and limits on continuously repainting animations. Use translucent materials only when they fit those constraints.
 
 How Apple builds interfaces that stop feeling like a computer and start feeling like an extension of you. This knowledge comes from Apple's WWDC design talks — chiefly *Designing Fluid Interfaces* (WWDC 2018) — distilled and translated into the web platform (CSS, Pointer Events, `requestAnimationFrame`, spring libraries like Motion/Framer Motion).
 

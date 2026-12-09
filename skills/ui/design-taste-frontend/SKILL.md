@@ -7,7 +7,7 @@ description: Anti-slop frontend skill for landing pages, portfolios, and redesig
 
 > Scope: landing pages, portfolios, and redesigns. Not dashboards, not data tables, not multi-step product UI. Information-dense app UI follows the project's own constraints.
 > Every rule below is **contextual**. None of it fires automatically. First read the brief, then pull only what fits.
-> The project's or user's stated constraints win over this skill's palette defaults. When the user's global rules apply, the dark background is true black `#000` with white primary text.
+> The project's design language and the user's stated constraints win over this skill's palette defaults.
 > Motion runs once or on interaction. Skeletons stay static. Do not use continuously repainting effects such as pulse, shimmer, blur, or spinners.
 
 ## Brief Inference (Read the Room Before Anything Else)

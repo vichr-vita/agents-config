@@ -52,7 +52,8 @@ When T3 Code delegates to OpenCode and no model is specified, prefer the free `o
 
 # Visual and design work
 
-- Standing constraints: dark mode, true black (`#000`) background, white primary text. Information-dense, no decorative card/pill chrome, no light-gray subtitle lines above sections. Minimal copy. No em dashes.
+- Follow the project's design language: its `DESIGN.md` or design system, tokens, and components. When a visual change needs a design decision and the project has no documented design language, stop and ask me to create one, offering `/ui-init`. Fixes that make no visual decision can proceed.
+- Style reports and other documents written for me with the `reporting` skill.
 - Mobile pages and PWAs must fit the viewport without horizontal scrolling, including tables, forms, navigation, and overlays, unless the user explicitly requests it. Wrap or reflow layouts while keeping all content and controls accessible. Do not mask overflow with `overflow-x: hidden` or clipping.
 - Avoid continuously repainting CSS animations (pulse, shimmer, blur, spinners); they peg the GPU on high-refresh displays.
 - Make and verify UI changes as the `frontend-design` skill describes.

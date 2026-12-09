@@ -37,11 +37,11 @@ When writing the code, be careful of structuring your CSS selector specificities
 
 Show ideas to the user once you are confident they will delight them.
 
-Project instructions take precedence over the calibration above, including black backgrounds, white primary text, mobile viewport constraints, and limits on continuously repainting animations.
+The project's design language and instructions take precedence over the calibration above, including mobile viewport constraints and limits on continuously repainting animations.
 
 ## Decide and verify
 
-Make UI, layout, and copy decisions autonomously within the requested scope and established design system. Implement and verify them without requiring mocks, generated images, publication, or a user selection first. Use mocks or visual alternatives when the user requests them or when they help resolve a design problem. Ask only when missing information materially affects the outcome or the work exceeds the authorized scope.
+Make UI, layout, and copy decisions autonomously within the requested scope and the project's design language. Implement and verify them without requiring mocks, generated images, publication, or a user selection first. Use mocks or visual alternatives when the user requests them or when they help resolve a design problem. Ask only when missing information materially affects the outcome or the work exceeds the authorized scope.
 
 Test UI changes with focused Playwright checks in CI at narrow mobile widths, including WebKit. Check populated screens, long values, and open overlays for horizontal overflow and clipped content.
 

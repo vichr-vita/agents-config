@@ -10,7 +10,7 @@ Avoid these signatures unless the brief explicitly asks for them.
 
 ### Visual & CSS
 * **No neon / outer glows** by default. Use inner borders or subtle tinted shadows.
-* **Stated constraints win over palette defaults.** When the user's global rules apply, the dark background is true black `#000` with white primary text.
+* **The project's design language wins over palette defaults.**
 * **No oversaturated accents.** Desaturate to blend with neutrals.
 * **No excessive gradient text** for large headers.
 * **No custom mouse cursors.** Outdated, accessibility-hostile, perf-hostile.
