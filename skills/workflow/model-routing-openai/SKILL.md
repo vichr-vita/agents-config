@@ -18,6 +18,20 @@ An Astra subagent may orchestrate its own workers when `agents.max_depth` allows
 
 Delegate to cheaper workers for bulk or parallel work, especially read-heavy work: exploration, tests, triage, summarization. A single chain of dependent steps does better on one model at a lower effort than split across workers. Parallel write-heavy work needs explicit file ownership (see "Parallel writers").
 
+## Astra 6.3 sessions
+
+When the session runs on `gpt-6.3-astra`, this section replaces the table, the Astra notes, and the escalation ladder below. Every subagent runs on one of three:
+
+- `gpt-6.3-astra`, spawned natively: hard or ill-defined problems, long-horizon builds, adversarial design review at `medium`, and orchestration at `low`.
+- `gpt-6.2-sol` at `high`, spawned natively: bug diagnosis, and only diagnosis. It finds the cause and reports it. The fix goes to one of the other two.
+- An Anthropic model through T3 Code's `delegate_task`: everything else. Pick the model and effort with the `model-routing` skill's table, for example `haiku` for codebase search, `sonnet` for a well-specified fix, and `opus` for feature work or code review.
+
+The other OpenAI models, Luna, Terra, Reserve, and every earlier Sol and Astra, stay off the roster, cheap read-only work included. When `delegate_task` is unavailable, use `gpt-6.3-astra` at `low` for work that would have gone to Anthropic, and say so in the progress update.
+
+On failure, raise effort up to `high`, then move up: `haiku`, `sonnet`, `opus`, `gpt-6.3-astra`. A diagnosis that fails at `gpt-6.2-sol` `high` moves to `gpt-6.3-astra`.
+
+Copy this section's rule into the brief of every `gpt-6.3-astra` subagent that may spawn workers, so nested workers follow it too.
+
 ## Choose the model and effort
 
 | Assignment | `model` | `model_reasoning_effort` |
