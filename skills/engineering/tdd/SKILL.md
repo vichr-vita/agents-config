@@ -46,6 +46,7 @@ Backfill coverage only when the user asks. Then aim targeted tests at underteste
 ## Rules of the loop
 
 - **Red before green.** Write the failing test first. Confirm it fails for the intended reason. If it passes or fails for an unrelated reason, correct the test or reproduction before editing the implementation. Then write only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **Fix the code, not the test.** When a test fails, change the implementation unless the expected behavior itself changed, and then say why. Keep existing assertions at their strength. Make a flaky bug's test deterministic (a fixed seed, a fake clock, a forced ordering) before you trust it.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
 - **Report the evidence.** Name the failing-before test or executable check and the failure it produced. For a test you then delete, describe the behavior it checked instead of naming it, since it is not in the diff.

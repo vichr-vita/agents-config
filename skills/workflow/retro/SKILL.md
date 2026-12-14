@@ -22,7 +22,9 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity.
+4. Keep a candidate only if it will still hold in six months and would change what a future agent does. Read the file it would change first and drop what that file already says clearly. Drop one-offs and details that drift, such as commit hashes, versions, and counts.
+
+5. Present these candidates to the user, in order of severity.
 
 ## Reference
 

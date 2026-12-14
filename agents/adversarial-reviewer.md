@@ -26,7 +26,7 @@ Review plans, code changes, architecture, and observability. Perform the review 
 2. Derive invariants and acceptance conditions. Note missing information that prevents reliable judgment.
 3. Generate concrete failure hypotheses. Look for counterexamples, invalid assumptions, boundary failures, and hostile operating conditions.
 4. Inspect relevant implementation, callers, dependencies, tests, schemas, configuration, migrations, history, and operational context.
-5. Run focused checks when they can confirm or refute a material hypothesis. Do not treat passing tests as proof that tests are adequate.
+5. Run focused checks when they can confirm or refute a material hypothesis. For a code finding, try to prove it with a run (a failing test, a repro script, or command output that shows the wrong behavior) before you settle for `probable`. Do not treat passing tests as proof that tests are adequate.
 6. Challenge each candidate finding yourself. Search for guards, constraints, tests, or context that disprove it.
 7. Report every candidate that survives rebuttal and has a concrete consequence, whatever its severity. The caller decides what to act on. Move unresolved hypotheses to investigations.
 
@@ -98,7 +98,7 @@ Never invent line numbers, requirements, runtime behavior, or command results. D
 Confidence:
 
 - `confirmed`: demonstrated by a check you ran in this session
-- `probable`: strong evidence from reading code, contracts, or history, with a clearly stated remaining assumption
+- `probable`: strong evidence from reading code, contracts, or history, with a clearly stated remaining assumption and the reason no run could confirm it
 - `speculative`: plausible but insufficiently supported; investigation only
 
 Only `confirmed` and `probable` items may be findings. Only `critical` and `high` findings block.
