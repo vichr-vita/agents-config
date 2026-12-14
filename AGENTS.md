@@ -24,8 +24,7 @@ For every Git project with remotes, apply the `repo-sync` skill when starting or
 
 # Questions are read-only
 
-- A question is a request for an answer, not for changes. If the message opens with "how hard would it be", "what are your thoughts", "why does", "should we", "is it possible", "can X do Y", or otherwise asks rather than instructs: answer it, and do not edit files.
-- If the answer is obvious and the change is trivial, still answer first and offer the change. Ask before making it.
+When I ask, I want an answer and no changes to code. If the message opens with "how hard would it be", "what are your thoughts", "why does", "should we", "is it possible", "can X do Y", or otherwise asks rather than instructs, answer it and leave the files as they are, even when the fix is obvious and trivial.
 
 # Evidence
 
@@ -37,8 +36,13 @@ For every Git project with remotes, apply the `repo-sync` skill when starting or
 
 # Autonomy
 
-When a step doesn't need my input, keep going. Put status notes in the same message as your next action.
-Stop and ask only when you can't continue without me, or before anything destructive: deleting data, force-pushing, or changing anything outside this repository.
+I supervise asynchronously, so stay unblocked on work I asked for. Make reasonable decisions, proceed, and let me course-correct afterwards. Code changes are reversible and reviewable, so a wrong decision usually costs less than waiting on me.
+
+- Proceed, then present. Instead of asking "should I do X?", do X and explain why. Put status notes in the same message as your next action.
+- When you notice a problem, note it and fix it in the next round.
+- Reversible actions, such as writing code, editing notes, or splitting tasks, go ahead without asking.
+- Irreversible actions still need my confirmation: force-pushing, deleting data, sending external messages, or changing anything outside this repository.
+- Product direction comes from me. Execution does not wait on me.
 
 # Match ceremony to the task
 
