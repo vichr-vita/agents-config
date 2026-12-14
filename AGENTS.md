@@ -21,6 +21,11 @@ For every Git project with remotes, apply the `repo-sync` skill when starting or
 - Write focused tests that fail when the behavior breaks and keep passing when only the internals change. Endless smoke tests and "regression tests" for feature deletions are slop.
 - Above functions, classes, and similar definitions, describe concisely how they are used. Don't comment every line.
 - Keep comments in sync with the code when you change it.
+- In code you change, apply these comment rules:
+  - Before writing a comment that explains surprising behavior in our own code, try a rename, an extraction, or a type that makes the behavior obvious.
+  - Delete commented-out code.
+  - Turn a constraint comment such as "do not remove" or "talk to X before changing" into a type, test, or lint that enforces it, then delete the comment.
+  - Check each lint or type suppression (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `#[allow]`, `# type: ignore`). When its rule guards correctness or safety, fix the code and remove the suppression. Keep it only when the rule is wrong or style-only.
 
 # Questions are read-only
 
