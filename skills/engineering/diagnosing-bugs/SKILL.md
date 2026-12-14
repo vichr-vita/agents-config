@@ -114,6 +114,8 @@ Tool preference:
 
 ## Phase 5: Fix + regression test
 
+Before you add a guard, retry, clamp, or catch where the symptom appeared, ask whether the state that reached it is legitimate. If it is, handle it there. If it should never exist, a guard hides the bug: fix the code that produced the state, and every other place with the same fault. If finding the cause took a deep dig, propose a cheap, always-on signal (a log line, an assertion, a metric) that would have shown it at first look.
+
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 
 A correct seam is one where the test exercises the **real bug pattern** as it occurs at the call site. If the only available seam is too shallow (single-caller test when the bug needs multiple callers, unit test that can't replicate the chain that triggered the bug), a regression test there gives false confidence.

@@ -12,30 +12,42 @@ For every Git project with remotes, apply the `repo-sync` skill when starting or
 - Apply the `ponytail` skill to coding tasks. Optimize when measurements or known constraints justify it.
 - Introduce shared abstractions when the code represents the same concept and should change together. A little duplication is better than coupling unrelated behavior.
 - Make failures explicit. Do not swallow errors or return success-shaped defaults that hide a failure. Handle recoverable errors where there is enough context to recover.
-- Remove code and dependencies made obsolete by the current change. Keep unrelated cleanup outside the task's scope.
+- Remove code and dependencies made obsolete by the current change. When you replace an internal API, migrate every caller and delete the old one in the same change instead of keeping a compatibility layer. Keep unrelated cleanup outside the task's scope.
+- For an edit repeated across many files, or a check you will run more than once, write a script or codemod instead of working by hand. Do the first unit by hand, prove the script reproduces it, then run the check after each unit.
 - Use names that explain intent and domain meaning. Avoid cryptic abbreviations, redundant wording, and unnecessary verbosity. Follow established project terminology.
 - Typesafety is useful, take advantage of it.
 - Don't be scared to propose bold ideas if they can meaningfully benefit our work.
 - Be careful with destructive actions that are not explicitly requested by the user.
-- Write focused tests. Endless smoke tests and "regression tests" for feature deletions are slop.
+- Write focused tests that fail when the behavior breaks and keep passing when only the internals change. Endless smoke tests and "regression tests" for feature deletions are slop.
 - Above functions, classes, and similar definitions, describe concisely how they are used. Don't comment every line.
 - Keep comments in sync with the code when you change it.
+- In code you change, apply these comment rules:
+  - Before writing a comment that explains surprising behavior in our own code, try a rename, an extraction, or a type that makes the behavior obvious.
+  - Delete commented-out code.
+  - Turn a constraint comment such as "do not remove" or "talk to X before changing" into a type, test, or lint that enforces it, then delete the comment.
+  - Check each lint or type suppression (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `#[allow]`, `# type: ignore`). When its rule guards correctness or safety, fix the code and remove the suppression. Keep it only when the rule is wrong or style-only.
 
 # Questions are read-only
 
-- A question is a request for an answer, not for changes. If the message opens with "how hard would it be", "what are your thoughts", "why does", "should we", "is it possible", "can X do Y", or otherwise asks rather than instructs: answer it, and do not edit files.
-- If the answer is obvious and the change is trivial, still answer first and offer the change. Ask before making it.
+When I ask, I want an answer and no changes to code. If the message opens with "how hard would it be", "what are your thoughts", "why does", "should we", "is it possible", "can X do Y", or otherwise asks rather than instructs, answer it and leave the files as they are, even when the fix is obvious and trivial.
 
 # Evidence
 
 - Before saying work is done, check the real thing: run the feature, read the stored value, or inspect the diff. A green build or a sub-agent's report is not proof.
 - Label each claim as measured, inferred, or a guess. Cite only links and sources you read in this session.
 - Do not hand me a check you could run. If running something would answer a "which approach" question, run it. Keep questions for product and preference calls.
+- When two fixes that rest on the same assumption have failed the same check, stop fixing. Write the assumption down and test it directly before you try another fix.
+- Before you report or act on a measured number, such as a speedup, a latency, or an eval score, give its run count and spread, name what limits it, and rule out that it counted errors, cached or skipped work, or noise.
 
 # Autonomy
 
-When a step doesn't need my input, keep going. Put status notes in the same message as your next action.
-Stop and ask only when you can't continue without me, or before anything destructive: deleting data, force-pushing, or changing anything outside this repository.
+I supervise asynchronously, so stay unblocked on work I asked for. Make reasonable decisions, proceed, and let me course-correct afterwards. Code changes are reversible and reviewable, so a wrong decision usually costs less than waiting on me.
+
+- Proceed, then present. Instead of asking "should I do X?", do X and explain why. Put status notes in the same message as your next action.
+- When you notice a problem, note it and fix it in the next round.
+- Reversible actions, such as writing code, editing notes, or splitting tasks, go ahead without asking.
+- Irreversible actions still need my confirmation: force-pushing, deleting data, sending external messages, or changing anything outside this repository.
+- Product direction comes from me. Execution does not wait on me.
 
 # Match ceremony to the task
 
