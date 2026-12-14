@@ -1,6 +1,6 @@
-# Claude Code configuration
+# Claude Code and Codex configuration
 
-This repository is the editable source for global Claude Code instructions, skills, and subagents. Installation uses this checkout directly and needs no network access or external skill cache.
+This repository is the editable source for global Claude Code and Codex instructions, skills, and subagents. Installation uses this checkout directly and needs no network access or external skill cache.
 
 Global instructions live in `AGENTS.md`. Skills live under `skills/` in human-readable categories. Categories organize this repository only; installed skill IDs come from each skill's directory name. Upstream skills are checked in with their reference files and licenses, so edit them here to customize them. `skills/provenance.md` records upstream URLs, snapshot commits, and local adaptations.
 
@@ -25,8 +25,11 @@ The installer writes:
 - `AGENTS.md` to `~/.claude/rules/agents-config.md`, which leaves `~/.claude/CLAUDE.md` free for local imports.
 - `agents/adversarial-reviewer.md` to `~/.claude/agents/`.
 - Each skill to `~/.claude/skills/`.
+- `AGENTS.md` to `~/.codex/AGENTS.md`.
+- The adversarial reviewer, converted to TOML, to `~/.codex/agents/adversarial-reviewer.toml`. It inherits the session's model and sandbox.
+- Each skill to `~/.agents/skills/`, where Codex looks for user skills.
 
-It removes any target it previously managed that is no longer in that list. Run `./scripts/verify.sh` after installing and start a new session so Claude Code picks up the changes. Set the `AGENTS_CONFIG_*` variables documented in `scripts/install.sh` to test against temporary directories.
+It removes any target it previously managed that is no longer in that list. Run `./scripts/verify.sh` after installing and start a new session so Claude Code and Codex pick up the changes. Set the `AGENTS_CONFIG_*` variables documented in `scripts/install.sh` to test against temporary directories.
 
 ## RTK
 
@@ -46,7 +49,7 @@ The hook leaves `git push --force` and `git reset --hard` unrewritten, so the de
 
 ## Managed and local files
 
-The repository does not manage credentials, sessions, caches, or `~/.claude/settings.json`. Keep machine-specific imports in `~/.claude/CLAUDE.md`.
+The repository does not manage credentials, sessions, caches, `~/.claude/settings.json`, or `~/.codex/config.toml`. Keep machine-specific imports in `~/.claude/CLAUDE.md`.
 
 Instructions are requests, not enforcement. These deny rules back the force-push and hard-reset rules in `~/.claude/settings.json`, and they hold in every permission mode:
 

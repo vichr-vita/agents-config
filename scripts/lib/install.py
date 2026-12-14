@@ -78,8 +78,25 @@ def matching(target: Path, source: Path, mode: str) -> bool:
     return digest(target) == digest(source)
 
 
+def render_codex_agent(source: Path) -> str:
+    """Convert a Claude Code subagent file into a Codex custom agent TOML file."""
+    text = source.read_text()
+    if not text.startswith("---\n") or "\n---\n" not in text[4:]:
+        raise RuntimeError(f"subagent frontmatter does not parse: {source}")
+    header, body = text[4:].split("\n---\n", 1)
+    fields = dict(line.split(": ", 1) for line in header.splitlines() if ": " in line)
+    if "'''" in body:
+        raise RuntimeError(f"subagent body cannot be embedded in a TOML literal string: {source}")
+    return (
+        f"name = {json.dumps(fields['name'])}\n"
+        f"description = {json.dumps(fields['description'])}\n"
+        f"model_reasoning_effort = {json.dumps(fields.get('effort', 'medium'))}\n\n"
+        f"developer_instructions = '''\n{body.strip()}\n'''\n"
+    )
+
+
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Install the Claude Code configuration.")
+    parser = argparse.ArgumentParser(description="Install the Claude Code and Codex configuration.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--link", action="store_const", const="link", dest="mode")
     mode.add_argument("--copy", action="store_const", const="copy", dest="mode")
@@ -106,10 +123,14 @@ def main() -> int:
     args = parse_args()
     user_home = Path.home()
     claude_home = Path(os.environ.get("AGENTS_CONFIG_CLAUDE_HOME", user_home / ".claude")).expanduser()
+    codex_home = Path(os.environ.get("AGENTS_CONFIG_CODEX_HOME", user_home / ".codex")).expanduser()
+    shared_home = Path(os.environ.get("AGENTS_CONFIG_SHARED_HOME", user_home / ".agents")).expanduser()
     state_home = Path(os.environ.get("AGENTS_CONFIG_STATE_HOME", user_home / ".local/state/agents-config")).expanduser()
     backup_home = Path(os.environ.get("AGENTS_CONFIG_BACKUP_HOME", user_home / ".agents-config-backups")).expanduser()
     state_file = state_home / "install-state.json"
     require_writable(claude_home, "Claude Code home")
+    require_writable(codex_home, "Codex home")
+    require_writable(shared_home, "shared agent home")
     require_writable(state_home, "installer state home")
     require_writable(backup_home, "backup home")
     exclusions = set(args.exclude)
@@ -129,11 +150,21 @@ def main() -> int:
     artifacts: list[Artifact] = [
         Artifact(claude_home / "rules/agents-config.md", REPO / "AGENTS.md", "global-prompt", revision),
         Artifact(claude_home / "agents/adversarial-reviewer.md", REPO / "agents/adversarial-reviewer.md", "adversarial-reviewer", revision),
+        Artifact(codex_home / "AGENTS.md", REPO / "AGENTS.md", "global-prompt", revision),
     ]
+
+    # Codex reads TOML agents, so link mode points at a rendered copy in the state directory.
+    rendered_reviewer = state_home / "rendered/codex/adversarial-reviewer.toml"
+    reviewer_toml = render_codex_agent(REPO / "agents/adversarial-reviewer.md")
+    if not args.dry_run:
+        rendered_reviewer.parent.mkdir(parents=True, exist_ok=True)
+        rendered_reviewer.write_text(reviewer_toml)
+    artifacts.append(Artifact(codex_home / "agents/adversarial-reviewer.toml", rendered_reviewer, "adversarial-reviewer", revision))
 
     for name, source in skills.items():
         if name not in exclusions:
             artifacts.append(Artifact(claude_home / "skills" / name, source, f"skill:{name}", revision))
+            artifacts.append(Artifact(shared_home / "skills" / name, source, f"skill:{name}", revision))
 
     previous = {entry["target"]: entry for entry in json.loads(state_file.read_text()).get("targets", [])} if state_file.exists() else {}
     desired_targets = {str(item.target) for item in artifacts}

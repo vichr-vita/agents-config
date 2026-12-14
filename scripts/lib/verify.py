@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 from skill_metadata import read_skill_frontmatter
 
@@ -63,6 +64,8 @@ def main() -> int:
 
     user_home = Path.home()
     claude_home = Path(os.environ.get("AGENTS_CONFIG_CLAUDE_HOME", user_home / ".claude")).expanduser()
+    codex_home = Path(os.environ.get("AGENTS_CONFIG_CODEX_HOME", user_home / ".codex")).expanduser()
+    shared_home = Path(os.environ.get("AGENTS_CONFIG_SHARED_HOME", user_home / ".agents")).expanduser()
     state_home = Path(os.environ.get("AGENTS_CONFIG_STATE_HOME", user_home / ".local/state/agents-config")).expanduser()
     state_file = state_home / "install-state.json"
     if not state_file.exists():
@@ -74,12 +77,19 @@ def main() -> int:
         claude_home.joinpath("rules/agents-config.md").read_bytes() == REPO.joinpath("AGENTS.md").read_bytes(),
         "global prompt is installed",
     )
+    check(
+        codex_home.joinpath("AGENTS.md").read_bytes() == REPO.joinpath("AGENTS.md").read_bytes(),
+        "Codex global prompt is installed",
+    )
     check(claude_home.joinpath("agents/adversarial-reviewer.md").exists(), "reviewer is installed")
+    codex_reviewer = tomllib.loads(codex_home.joinpath("agents/adversarial-reviewer.toml").read_text())
+    check(bool(codex_reviewer.get("developer_instructions", "").strip()), "Codex reviewer is installed")
     for name in skills:
         if name not in state.get("exclusions", []):
-            installed_skill = claude_home / "skills" / name / "SKILL.md"
-            check(installed_skill.exists(), f"skill is installed {installed_skill}")
-            frontmatter(installed_skill)
+            for skills_root in (claude_home / "skills", shared_home / "skills"):
+                installed_skill = skills_root / name / "SKILL.md"
+                check(installed_skill.exists(), f"skill is installed {installed_skill}")
+                frontmatter(installed_skill)
     settings = claude_home / "settings.json"
     if rtk_hook_registered(settings):
         print("PASS    RTK hook is registered")

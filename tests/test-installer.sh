@@ -6,6 +6,8 @@ fixture="$(mktemp -d /tmp/agents-config-test.XXXXXX)"
 trap 'rm -rf "$fixture"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 export AGENTS_CONFIG_CLAUDE_HOME="$fixture/claude"
+export AGENTS_CONFIG_CODEX_HOME="$fixture/codex"
+export AGENTS_CONFIG_SHARED_HOME="$fixture/agents"
 export AGENTS_CONFIG_STATE_HOME="$fixture/state"
 export AGENTS_CONFIG_BACKUP_HOME="$fixture/backups"
 
@@ -72,10 +74,12 @@ import sys
 
 repo = Path(sys.argv[1])
 claude_home = Path(os.environ['AGENTS_CONFIG_CLAUDE_HOME'])
+shared_home = Path(os.environ['AGENTS_CONFIG_SHARED_HOME'])
 for source in (repo / 'skills').glob('*/*/SKILL.md'):
-    target = claude_home / 'skills' / source.parent.name
-    assert target.is_symlink(), target
-    assert target.resolve() == source.parent, target
+    for skills_root in (claude_home / 'skills', shared_home / 'skills'):
+        target = skills_root / source.parent.name
+        assert target.is_symlink(), target
+        assert target.resolve() == source.parent, target
 assert not (Path(os.environ['AGENTS_CONFIG_STATE_HOME']) / 'cache').exists()
 PY
 linked="$($repo_dir/scripts/install.sh --link --dry-run)"
