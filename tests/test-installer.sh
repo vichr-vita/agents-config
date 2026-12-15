@@ -6,6 +6,8 @@ fixture="$(mktemp -d /tmp/agents-config-test.XXXXXX)"
 trap 'rm -rf "$fixture"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 export AGENTS_CONFIG_CLAUDE_HOME="$fixture/claude"
+export AGENTS_CONFIG_CODEX_HOME="$fixture/codex"
+export AGENTS_CONFIG_SHARED_HOME="$fixture/agents"
 export AGENTS_CONFIG_STATE_HOME="$fixture/state"
 export AGENTS_CONFIG_BACKUP_HOME="$fixture/backups"
 
@@ -36,6 +38,7 @@ second="$($repo_dir/scripts/install.sh --copy --dry-run)"
 grep -q 'DRY RUN 0 filesystem change(s)' <<<"$second"
 excluded="$($repo_dir/scripts/install.sh --copy --exclude home-tailscale-network --dry-run)"
 grep -q "REMOVE  $AGENTS_CONFIG_CLAUDE_HOME/skills/home-tailscale-network" <<<"$excluded"
+grep -q "REMOVE  $AGENTS_CONFIG_SHARED_HOME/skills/home-tailscale-network" <<<"$excluded"
 find "$AGENTS_CONFIG_BACKUP_HOME" -path '*/unmanaged-collisions/*/agents-config.md' -type f | grep -q .
 python3 "$repo_dir/tests/test-skill-metadata.py"
 "$repo_dir/scripts/verify.sh" >/dev/null
@@ -71,11 +74,12 @@ from pathlib import Path
 import sys
 
 repo = Path(sys.argv[1])
-claude_home = Path(os.environ['AGENTS_CONFIG_CLAUDE_HOME'])
+skills_homes = [Path(os.environ[name]) / 'skills' for name in ('AGENTS_CONFIG_CLAUDE_HOME', 'AGENTS_CONFIG_SHARED_HOME')]
 for source in (repo / 'skills').glob('*/*/SKILL.md'):
-    target = claude_home / 'skills' / source.parent.name
-    assert target.is_symlink(), target
-    assert target.resolve() == source.parent, target
+    for skills_home in skills_homes:
+        target = skills_home / source.parent.name
+        assert target.is_symlink(), target
+        assert target.resolve() == source.parent, target
 assert not (Path(os.environ['AGENTS_CONFIG_STATE_HOME']) / 'cache').exists()
 PY
 linked="$($repo_dir/scripts/install.sh --link --dry-run)"
