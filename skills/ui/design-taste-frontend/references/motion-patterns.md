@@ -4,6 +4,7 @@
 
 - Context-Aware Proactivity
 - [Interaction examples](motion-interaction-examples.md): specific treatments for theme, feedback, and list changes.
+- [State-transition examples](state-transition-examples.md): toggles, confirmation, menus, search, and progress.
 
 ## Context-Aware Proactivity
 
