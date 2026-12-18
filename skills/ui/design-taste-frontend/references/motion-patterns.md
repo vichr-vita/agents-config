@@ -3,6 +3,7 @@
 ## Contents
 
 - Context-Aware Proactivity
+- [Interaction examples](motion-interaction-examples.md): specific treatments for theme, feedback, and list changes.
 
 ## Context-Aware Proactivity
 
