@@ -5,6 +5,7 @@
 - Context-Aware Proactivity
 - [Interaction examples](motion-interaction-examples.md): specific treatments for theme, feedback, and list changes.
 - [State-transition examples](state-transition-examples.md): toggles, confirmation, menus, search, and progress.
+- [Hover intent](hover-intent.md): when a mouse crosses gaps or other triggers to reach a submenu or hover card.
 
 ## Context-Aware Proactivity
 
