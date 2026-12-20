@@ -143,6 +143,7 @@ Check these before outputting code.
 * [layout-and-states.md](references/layout-and-states.md): when composing heroes, navigation, grids, buttons, forms, and UI states.
 * [images-and-content.md](references/images-and-content.md): when sourcing images and logos, or writing copy and testimonials.
 * [motion-patterns.md](references/motion-patterns.md): when adding motion, including the GSAP and Motion skeletons.
+* [prepublish-polish.md](references/prepublish-polish.md): for a final check of keyboard focus, narrow screens, typography, previews, and small motion details.
 * [ai-tells-detail.md](references/ai-tells-detail.md): when a tell needs its examples or override conditions.
 * [pattern-vocabulary-and-blocks.md](references/pattern-vocabulary-and-blocks.md): when naming a pattern or adding a block.
 * [redesign-protocol.md](references/redesign-protocol.md): when the task changes an existing site.
