@@ -4,6 +4,7 @@
 
 - Context-Aware Proactivity
 - [Interaction examples](motion-interaction-examples.md): specific treatments for theme, feedback, and list changes.
+- [State-change continuity](state-change-continuity.md): keeping track of items and focus during reordering, navigation, interruption, or undo.
 - [State-transition examples](state-transition-examples.md): toggles, confirmation, menus, search, and progress.
 - [Hover intent](hover-intent.md): when a mouse crosses gaps or other triggers to reach a submenu or hover card.
 - [Feedback and focus examples](feedback-and-focus-examples.md): when refining confirmation, reveals, dialogs, targets, or perceived response time.
