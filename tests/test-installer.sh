@@ -40,6 +40,8 @@ excluded="$($repo_dir/scripts/install.sh --copy --exclude home-tailscale-network
 grep -q "REMOVE  $AGENTS_CONFIG_CLAUDE_HOME/skills/home-tailscale-network" <<<"$excluded"
 find "$AGENTS_CONFIG_BACKUP_HOME" -path '*/unmanaged-collisions/*/agents-config.md' -type f | grep -q .
 python3 "$repo_dir/tests/test-skill-metadata.py"
+python3 "$repo_dir/tests/test-openrouter-hook.py"
+test -x "$AGENTS_CONFIG_CLAUDE_HOME/hooks/openrouter-sign-off.py"
 "$repo_dir/scripts/verify.sh" >/dev/null
 
 # Simulate an existing managed link to the former external skill cache.
@@ -85,8 +87,10 @@ PY
 linked="$($repo_dir/scripts/install.sh --link --dry-run)"
 grep -q 'DRY RUN 0 filesystem change(s)' <<<"$linked"
 "$repo_dir/scripts/verify.sh" >/dev/null
-# settings.json is machine-local, so a missing RTK hook warns instead of failing.
-grep -q '^WARN    RTK hook is missing' <<<"$($repo_dir/scripts/verify.sh)"
+# settings.json is machine-local, so a missing hook warns instead of failing.
+unregistered="$($repo_dir/scripts/verify.sh)"
+grep -q '^WARN    RTK hook is missing' <<<"$unregistered"
+grep -q '^WARN    OpenRouter hook is missing' <<<"$unregistered"
 printf '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"rtk hook claude"}]}]}}\n' \
   > "$AGENTS_CONFIG_CLAUDE_HOME/settings.json"
 grep -q '^PASS    RTK hook is registered' <<<"$($repo_dir/scripts/verify.sh)"

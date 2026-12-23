@@ -58,7 +58,7 @@ I supervise asynchronously, so stay unblocked on work I asked for. Make reasonab
 
 # OpenRouter models
 
-OpenCode can run OpenRouter models (`openrouter/*`), billed per token to my key. Use them only when I ask for one in my own words. Never pick one through model routing, delegation, new threads, model switches, or `opencode run`. Before any call that runs one, tell me the model and wait for my approval. In Claude Code, a PreToolUse hook (`~/.claude/hooks/openrouter-sign-off.sh`) asks for that approval.
+OpenCode can run OpenRouter models (`openrouter/*`), billed per token to my key. Use them only when I ask for one in my own words. Never pick one through model routing, delegation, new threads, model switches, or `opencode run`. Before any call that runs one, tell me the model and wait for my approval. In Claude Code, a PreToolUse hook (`~/.claude/hooks/openrouter-sign-off.py`) asks for that approval.
 
 When T3 Code delegates to OpenCode and no model is specified, prefer the free `opencode/deepseek-v4.1-flash-free`.
 

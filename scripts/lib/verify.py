@@ -15,6 +15,8 @@ from skill_metadata import read_skill_frontmatter
 
 REPO = Path(__file__).resolve().parents[2]
 CODEX_EXPLICIT_ONLY = "policy:\n  allow_implicit_invocation: false\n"
+OPENROUTER_HOOK = "hooks/openrouter-sign-off.py"
+OPENROUTER_HOOK_TOOLS = ("Bash", "Monitor", "mcp__t3-code__delegate_task")
 
 
 def check(condition: bool, message: str) -> None:
@@ -36,22 +38,38 @@ def frontmatter(skill: Path) -> dict[str, str]:
 
 
 def check_codex_metadata(skill: Path, values: dict[str, str]) -> None:
-    """Allow agents/openai.yaml only where it repeats a skill's disable-model-invocation flag for Codex."""
+    """Require agents/openai.yaml exactly where it repeats a skill's disable-model-invocation flag for Codex."""
     name = skill.parent.name
     metadata = skill.parent / "agents/openai.yaml"
-    if not metadata.exists():
-        check(True, f"no Codex metadata in {name}")
+    if values.get("disable-model-invocation") != "true":
+        check(not metadata.exists(), f"no Codex metadata in {name}, which is not user-invoked")
         return
-    check(values.get("disable-model-invocation") == "true", f"Codex metadata belongs to a user-invoked skill {name}")
+    check(metadata.exists(), f"user-invoked skill has Codex metadata agents/openai.yaml {name}")
     check(metadata.read_text() == CODEX_EXPLICIT_ONLY, f"Codex metadata only turns off implicit invocation in {name}")
 
 
-def rtk_hook_registered(settings: Path) -> bool:
-    """Report whether the machine-local Claude Code settings run the RTK hook."""
+def pre_tool_use_hooks(settings: Path) -> list[tuple[str, dict]]:
+    """Return the matcher and definition of each PreToolUse hook in the machine-local Claude Code settings."""
     if not settings.exists():
-        return False
+        return []
     entries = json.loads(settings.read_text()).get("hooks", {}).get("PreToolUse", [])
-    return any(hook.get("command") == "rtk hook claude" for entry in entries for hook in entry.get("hooks", []))
+    return [(entry.get("matcher", ""), hook) for entry in entries for hook in entry.get("hooks", [])]
+
+
+def openrouter_hook_problem(hooks: list[tuple[str, dict]]) -> str | None:
+    """Explain why the registered hooks do not enforce the OpenRouter sign-off, or return None."""
+    registered = [(matcher, hook) for matcher, hook in hooks if hook.get("command", "").endswith(OPENROUTER_HOOK)]
+    if not registered:
+        return "is missing"
+    unmatched = [
+        tool for tool in OPENROUTER_HOOK_TOOLS
+        if not any(matcher in ("", "*") or re.fullmatch(matcher, tool) for matcher, _ in registered)
+    ]
+    if unmatched:
+        return f"does not match {', '.join(unmatched)}"
+    if any(hook.get("onFailure") != "block" for _, hook in registered):
+        return 'lets calls through when it fails, because "onFailure" is not "block"'
+    return None
 
 
 def main() -> int:
@@ -94,6 +112,7 @@ def main() -> int:
         "Codex global prompt is installed",
     )
     check(claude_home.joinpath("agents/adversarial-reviewer.md").exists(), "reviewer is installed")
+    check(os.access(claude_home / OPENROUTER_HOOK, os.X_OK), "OpenRouter hook is installed and executable")
     codex_reviewer = tomllib.loads(codex_home.joinpath("agents/adversarial-reviewer.toml").read_text())
     check(bool(codex_reviewer.get("developer_instructions", "").strip()), "Codex reviewer is installed")
     for name in skills:
@@ -103,10 +122,16 @@ def main() -> int:
                 check(installed_skill.exists(), f"skill is installed {installed_skill}")
                 frontmatter(installed_skill)
     settings = claude_home / "settings.json"
-    if rtk_hook_registered(settings):
+    hooks = pre_tool_use_hooks(settings)
+    if any(hook.get("command") == "rtk hook claude" for _, hook in hooks):
         print("PASS    RTK hook is registered")
     else:
         print(f"WARN    RTK hook is missing from {settings}, run: rtk init -g --auto-patch")
+    problem = openrouter_hook_problem(hooks)
+    if problem is None:
+        print("PASS    OpenRouter hook is registered")
+    else:
+        print(f"WARN    OpenRouter hook {problem} in {settings}, add the entry from README.md")
     print(f"PASS    live state has {len(state['targets'])} managed target(s)")
     return 0
 

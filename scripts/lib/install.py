@@ -150,6 +150,7 @@ def main() -> int:
     artifacts: list[Artifact] = [
         Artifact(claude_home / "rules/agents-config.md", REPO / "AGENTS.md", "global-prompt", revision),
         Artifact(claude_home / "agents/adversarial-reviewer.md", REPO / "agents/adversarial-reviewer.md", "adversarial-reviewer", revision),
+        Artifact(claude_home / "hooks/openrouter-sign-off.py", REPO / "hooks/openrouter-sign-off.py", "openrouter-hook", revision),
         Artifact(codex_home / "AGENTS.md", REPO / "AGENTS.md", "global-prompt", revision),
     ]
 
