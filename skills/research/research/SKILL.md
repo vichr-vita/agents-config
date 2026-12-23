@@ -1,6 +1,6 @@
 ---
 name: research
-description: Use for researching a topic, gathering docs or API facts, or finding out what people say about something lately.
+description: Use when asked to research a topic, gather docs or API facts, or find out what people say about something lately.
 ---
 
 Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.

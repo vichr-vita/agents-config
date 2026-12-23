@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Use when designing front ends.
+description: Use when designing front ends, including small visual changes.
 ---
 
 # Frontend Design
