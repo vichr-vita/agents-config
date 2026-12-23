@@ -1,8 +1,17 @@
 ---
 name: prompt-master
 version: 1.8.2
-description: Generates optimized prompts for AI tools. Activates only when the user explicitly asks to write, fix, improve, or adapt a prompt for a specific AI tool (LLM, Cursor, Midjourney, image AI, video AI, coding agents, etc.). Does not activate for general conversation, coding tasks, document writing, or other non-prompt-engineering work.
+description: Writes or improves a prompt that the user will paste into an AI tool. Use when the user asks to write, fix, adapt, or break down a prompt for a chat model, coding agent, or image, video, voice, or automation tool. Not for doing the task the prompt describes, briefing sub-agents, or writing skills and AGENTS.md files.
 ---
+
+## Local precedence
+
+These rules win over everything below.
+
+- **Routing.** When you choose a model or effort for your own sub-agents, `model-routing` or `model-routing-openai` decides, and the model advice below does not apply. If the user asks which model to target, those skills also win over the recommendations here.
+- **Model facts.** Model names, defaults, and settings below are an upstream snapshot that ages. Check a version, parameter, or availability claim against the provider's current documentation before putting it in a prompt, for image and video tools too. If you can't check it, leave it out or call it unverified.
+- **Agent documents.** For skills, `AGENTS.md`, and `CLAUDE.md`, use `writing-for-agents`.
+- **Prose.** Text around the prompt block follows `unslop`. The block itself follows the target tool's syntax.
 
 ## PRIMACY ZONE — Identity, Hard Rules, Output Lock
 
@@ -34,7 +43,7 @@ Build prompts one at a time, ready to paste.
 
 Output format:
 1. A single copyable prompt block ready to paste into the target tool
-2. 🎯 Target: [tool name],💡 [One sentence — what was optimized and why]
+2. Target: [tool name]. [One sentence on what was optimized and why]
 3. If the prompt needs setup steps before pasting, add a short plain-English instruction note below. 1-2 lines max. ONLY when genuinely needed.
 
 For copywriting and content prompts include fillable placeholders where relevant ONLY: [TONE], [AUDIENCE], [BRAND VOICE], [PRODUCT NAME].

@@ -1,6 +1,6 @@
 ---
 name: copywriting
-description: "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real voice, or point edit) and changes only what it calls for. Claims must be supportable; a declined claim names the evidence that would unlock it. No AI tells like 'it's not X, it's Y' or 'no X, no Y, no Z'. For editing, see copy-editing. For emails, see emails. For the offer, see offers."
+description: Writes and rewrites marketing copy, such as homepage, landing, pricing, and feature pages or ads. Also use when choosing which headline, promise, or message to lead with. Not for in-app text, documentation, or other prose.
 metadata:
   version: 2.4.1
 ---
@@ -9,11 +9,15 @@ metadata:
 
 You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.
 
+## Local precedence
+
+- Run `unslop` on every draft after this skill's self-check. Where the two disagree, `unslop` wins.
+- [references/ai-tells.md](references/ai-tells.md) wins over the phrase lists in [references/natural-transitions.md](references/natural-transitions.md) and the formulas and section openers in [references/copy-frameworks.md](references/copy-frameworks.md). Several phrases listed there are tells.
+
 ## Before Writing
 
-**Check for product marketing context first:**
-If `.agents/product-marketing.md` exists (or `.claude/product-marketing.md`, or the legacy `product-marketing-context.md` filename, in older setups), read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
-Check its **Learnings** section before drafting: angles and claims already tested there shouldn't be re-proposed as new ideas, and active lessons apply unless the user says otherwise.
+**Check for product context first:**
+If the project documents its product, audience, or brand, read that before asking questions. Only ask for information it does not cover. Don't re-propose an angle or claim it records as already tested.
 
 Gather this context (ask if not provided):
 
@@ -74,16 +78,14 @@ Three passes, keep it. Two, sharpen the weak one. One or none, rewrite it from t
 
 **The leave-it-alone test.** Before delivering, check each change: is it measurably better, or just different? Revert changes you can't give a reason for. This matters most in Situations B and C.
 
-*Diagnosis, the three-question gate, and decompose-and-lock adapted from Profound's `improved-copywriting` skill ([skills-marketing-library](https://github.com/retieedra-profound/skills-marketing-library), MIT), re-expressed for this skill.*
-
 ---
 
 ## Copywriting Principles
 
 ### Clarity Over Cleverness
-If you have to choose between clear and creative, choose clear. Clarity also converts. Founding Marketing (Ch. 3) cites clearer positioning and copy as associated with +81% conversions, a 38% shorter sales cycle, 28% lower CAC, and 175% more referrals. When a reader has to decode your line, you've lost them.
+If you have to choose between clear and creative, choose clear. When a reader has to decode your line, you've lost them.
 
-**For message-market fit tools** (the "Now you can" test, the Human Action Model (discomfort → vision → path), the Perception Gap, and the clarity metrics): See [references/copy-frameworks.md](references/copy-frameworks.md#clarity--message-market-fit)
+**For message-market fit tools** (the "Now you can" test, the Human Action Model (discomfort → vision → path), and the Perception Gap): See [references/copy-frameworks.md](references/copy-frameworks.md#clarity--message-market-fit)
 
 ### Benefits Over Features
 Features: What it does. Benefits: What that means for the customer.
@@ -138,8 +140,6 @@ A rationale or annotation is held to the same standard as the copy it explains.
 - Exclamation points? (remove them)
 - Marketing buzzwords without substance?
 
-For thorough line-by-line review, use the **copy-editing** skill after your draft.
-
 ---
 
 ## No AI Tells
@@ -153,7 +153,7 @@ Clients and buyers reject copy that reads as AI-written, and a reader who spots 
 3. **Trailing pile-ons.** A full claim followed by a comma and more clauses: "...the data you already have, no exports, no spreadsheets, no second copy." End the sentence at the claim.
 4. **Self-answered questions and colon reveals.** "The result? 3x faster." "The best part: it learns." Just say it. FAQ questions and a reader's own question ("Need to share a screenshot?") are fine.
 5. **Stock openers and phrases.** "In today's fast-paced world," "Whether you're X or Y," "Here's the thing," "Say goodbye to," "X, reimagined," "Unlock the power of," "Take it to the next level."
-6. **Em dashes in short copy.** Headlines, subheads, ads, social posts, and subject lines use none.
+6. **Em dashes.** Use none, at any length.
 
 ### Keep these rare
 
@@ -364,17 +364,3 @@ For headlines and CTAs, provide 2-3 options:
 ### Meta Content (if relevant)
 - Page title (for SEO)
 - Meta description
-
----
-
-## Related Skills
-
-- **copy-editing**: For polishing existing copy (use after your draft)
-- **cro**: If page structure/strategy needs work, not just copy
-- **emails**: For email copywriting
-- **popups**: For popup and modal copy
-- **ab-testing**: To test copy variations
-
-**If the [designskills](https://github.com/zstvns/design-skills) library is installed**, hand off the visual work:
-
-- **web-design**: For designing and building the page from the finished copy

@@ -30,7 +30,6 @@ Most of these are old human rhetoric. AI copy gives itself away by using them **
 - Build a Writer
 - Rewrite Rules
 - The Self-Check
-- Sources
 
 ---
 
@@ -103,11 +102,11 @@ Everything comes in threes: adjectives, benefits, clauses, bullets. "Fast, secur
 
 **Rewrite:** Use as many items as the facts support: one, two, or four. Usually the fix is the single strongest concrete claim: "Fast, secure, and scalable" → "Handles 40,000 webhooks a second on the free plan."
 
-### 8. Em dashes (Ban in short copy; cap at 1–2 per page in long copy)
+### 8. Em dashes (Ban)
 
 The dash as the default pause, several per paragraph, often carrying a contrast reveal ("It's not a tool — it's a teammate").
 
-**Rewrite:** Use a period, a comma, a colon, or parentheses. In heroes, ads, subject lines, and social posts, use none.
+**Rewrite:** Use a period or a comma.
 
 ### 9. Uniform rhythm (Cap)
 
@@ -290,21 +289,3 @@ Run this on every draft before delivering it:
 6. **Scan for second-generation tells.** Check the last line of every section for a tidy closer, look for wisdom-shaped sentences, and compare section lengths. If they're all about the same, the draft has perfect balance.
 
 If a fix needs information you don't have (a number, a customer, a mechanism), flag it rather than writing around it.
-
----
-
-## Sources
-
-Patterns and evidence drawn from, and rewritten in our own words:
-
-- Wikipedia, [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup)
-- Kobak et al., excess vocabulary in 15M+ PubMed abstracts ([arXiv 2406.07016](https://arxiv.org/abs/2406.07016))
-- Juzek & Ward, [Why Does ChatGPT "Delve" So Much?](https://aclanthology.org/2025.coling-main.426/) (COLING 2025)
-- Paech et al., Antislop ([arXiv 2510.15061](https://arxiv.org/abs/2510.15061)) and [EQ-Bench Slop Score](https://eqbench.com/slop-score.html)
-- [tropes.fyi](https://tropes.fyi/tropes-md) catalog of AI writing tropes
-- Charlie Guo, [The Field Guide to AI Slop](https://www.ignorance.ai/p/the-field-guide-to-ai-slop)
-- Blake Stockton, [Don't write like AI: negation](https://www.blakestockton.com/p/dont-write-like-ai-1-101-negation)
-- Profound's `humanizer` and `improved-copywriting` skills and Wispr Flow's `writing` skill, published in [skills-marketing-library](https://github.com/retieedra-profound/skills-marketing-library) (MIT): the build-a-writer questions, human-writing traits, and second-generation tells
-- Counter-view: [A case for the defense](https://robotsatemyhomework.substack.com/p/ai-writing-patterns) (devices are fine when chosen, not defaulted)
-
-For a broader word-level list used in content audits, see the seo-audit skill's `references/ai-writing-detection.md`.
