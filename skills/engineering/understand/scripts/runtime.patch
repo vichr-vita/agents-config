@@ -1,0 +1,391 @@
+diff --git a/understand-anything-plugin/agents/project-scanner.md b/understand-anything-plugin/agents/project-scanner.md
+index ffa26e1..5463704 100644
+--- a/understand-anything-plugin/agents/project-scanner.md
++++ b/understand-anything-plugin/agents/project-scanner.md
+@@ -52,7 +52,7 @@ If the manifest is missing or malformed, leave the corresponding field empty rat
+ 
+ ### Step B (bundled `scan-project.mjs`) -- File enumeration + language + category + lines
+ 
+-Invoke the bundled scan script. It walks the project (preferring `git ls-files`, falling back to a recursive walk for non-git directories), applies `.understandignore` filtering (defaults + user patterns), assigns `language` and `fileCategory` per the canonical tables, counts lines, and writes deterministic JSON. You do not see or maintain those tables — they live in the script.
++Invoke the bundled scan script. It lists the project with `git ls-files`, applies `.understandignore` filtering (defaults + user patterns), assigns `language` and `fileCategory` per the canonical tables, counts lines, and writes deterministic JSON. You do not see or maintain those tables — they live in the script.
+ 
+ If the dispatch prompt includes exclude patterns, append `--exclude "<patterns>"` to the invocation (patterns should be comma-separated; the script splits them internally).
+ 
+diff --git a/understand-anything-plugin/packages/core/src/ignore-filter.ts b/understand-anything-plugin/packages/core/src/ignore-filter.ts
+index 9794f55..c9e3488 100644
+--- a/understand-anything-plugin/packages/core/src/ignore-filter.ts
++++ b/understand-anything-plugin/packages/core/src/ignore-filter.ts
+@@ -8,6 +8,40 @@ import { resolveUaDir } from "./persistence/index.js";
+  * exclusion rules, plus bin/obj for .NET projects.
+  */
+ export const DEFAULT_IGNORE_PATTERNS: string[] = [
++  // Credentials. A repository can track these, so .gitignore is not enough.
++  ".env",
++  ".env.*",
++  ".envrc",
++  "*.pem",
++  "*.key",
++  "*.p12",
++  "*.pfx",
++  "*.jks",
++  "*.keystore",
++  "*.kdbx",
++  "id_rsa*",
++  "id_dsa*",
++  "id_ecdsa*",
++  "id_ed25519*",
++  ".ssh/",
++  ".aws/",
++  ".gnupg/",
++  ".netrc",
++  ".npmrc",
++  ".pypirc",
++  ".git-credentials",
++  ".htpasswd",
++  "*.tfvars",
++  "*.tfstate",
++  "*.tfstate.*",
++  "credentials*.json",
++  "service-account*.json",
++  "secrets.env",
++  "secrets.json",
++  "secrets.toml",
++  "secrets.yaml",
++  "secrets.yml",
++
+   // Dependency directories
+   "node_modules/",
+   ".git/",
+diff --git a/understand-anything-plugin/packages/dashboard/index.html b/understand-anything-plugin/packages/dashboard/index.html
+index a2267a9..b4e4599 100644
+--- a/understand-anything-plugin/packages/dashboard/index.html
++++ b/understand-anything-plugin/packages/dashboard/index.html
+@@ -5,12 +5,6 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+     <title>Understand Anything</title>
+-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-    <link
+-      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+-      rel="stylesheet"
+-    />
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/understand-anything-plugin/packages/viewer/bin/viewer.mjs b/understand-anything-plugin/packages/viewer/bin/viewer.mjs
+index e4725e8..e9ed5f2 100644
+--- a/understand-anything-plugin/packages/viewer/bin/viewer.mjs
++++ b/understand-anything-plugin/packages/viewer/bin/viewer.mjs
+@@ -182,6 +182,11 @@ function readSourceFile(url) {
+   if (!stat.isFile()) return reject("Path is not a file");
+   if (stat.size > MAX_SOURCE_FILE_BYTES) return reject("File is too large to preview", 413);
+ 
++  // A listed file can be replaced by a link after the scan.
++  if (fs.realpathSync(absoluteFile) !== path.join(fs.realpathSync(projectRoot), relativeToRoot)) {
++    return reject("Symbolic links are not served", 403);
++  }
++
+   const buffer = fs.readFileSync(absoluteFile);
+   if (buffer.includes(0)) return reject("Binary files cannot be previewed", 415);
+ 
+@@ -317,7 +322,16 @@ const PROTECTED = new Set([
+   "/staleness.json",
+ ]);
+ 
++const CONTENT_SECURITY_POLICY =
++  "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
++  "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
++
+ const server = createServer((req, res) => {
++  // Keeps the browser from loading anything that this server does not serve,
++  // such as a remote image in a README, and the token out of Referer headers.
++  res.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
++  res.setHeader("Referrer-Policy", "no-referrer");
++  res.setHeader("X-Content-Type-Options", "nosniff");
+   const url = new URL(req.url ?? "/", "http://127.0.0.1");
+   const pathname = url.pathname;
+ 
+diff --git a/understand-anything-plugin/skills/understand/SKILL.md b/understand-anything-plugin/skills/understand/SKILL.md
+index 3f6a602..a769a5d 100644
+--- a/understand-anything-plugin/skills/understand/SKILL.md
++++ b/understand-anything-plugin/skills/understand/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ name: understand
+ description: Analyze a codebase to produce an interactive knowledge graph for understanding architecture, components, and relationships
+-argument-hint: ["[path] [--full|--auto-update|--no-auto-update|--review|--language <lang>|--exclude <patterns>]"]
++argument-hint: ["[path] [--full|--review|--language <lang>|--exclude <patterns>]"]
+ ---
+ 
+ # /understand
+@@ -10,18 +10,8 @@ Analyze the current codebase and produce a `knowledge-graph.json` file in the pr
+ 
+ ## Options
+ 
+-For focused questions about an existing published graph, read
+-`$PLUGIN_ROOT/skills/graph-retrieval.md` after resolving `PLUGIN_ROOT` in Phase 0.
+-Run `node "$PLUGIN_ROOT/scripts/query-graph.mjs" --project "$PROJECT_ROOT" --
+-"<question>"` to retrieve ranked context from the published baseline, and repeat
+-after successful publication for questions about the new graph. Carry its
+-freshness and completeness warnings into answers. The analysis pipeline below
+-continues to use its complete scan, batches, validation, and publication inputs.
+-
+ - `$ARGUMENTS` may contain:
+   - `--full` — Force a full rebuild, ignoring any existing graph
+-  - `--auto-update` — Enable automatic graph updates on commit (writes `autoUpdate: true` to `$UA_DIR/config.json`)
+-  - `--no-auto-update` — Disable automatic graph updates (writes `autoUpdate: false` to `$UA_DIR/config.json`)
+   - `--review` — Run full LLM graph-reviewer instead of inline deterministic validation
+   - `--language <lang>` — Generate all textual content (summaries, descriptions, tags, titles, languageNotes, languageLesson) in the specified language. Accepts ISO 639-1 codes (`zh`, `ja`, `ko`, `en`, `es`, `fr`, `de`, etc.) or friendly names (`chinese`, `japanese`, `korean`, `english`, `spanish`, etc.). Locale variants supported: `zh-TW`, `zh-HK`, etc. Defaults to `en` (English). Stores preference in `$UA_DIR/config.json` for consistency across incremental updates.
+   - `--exclude <patterns>` — Comma-separated glob patterns for additional files/directories to exclude from analysis (e.g., `--exclude "tests/*,docs/*"`). These patterns take highest priority over built-in defaults and `.understandignore` rules. Supports gitignore syntax including `!` negation.
+@@ -58,82 +48,11 @@ Determine whether to run a full analysis or incremental update.
+      - Verify the resolved path exists and is a directory (run `test -d <path>`). If it does not exist or is not a directory, report an error to the user and **STOP**.
+      - Set `PROJECT_ROOT` to the resolved absolute path.
+    - If no directory path argument is found, set `PROJECT_ROOT` to the current working directory.
+-   - **Worktree redirect.** If `PROJECT_ROOT` is inside a git worktree (not the main checkout), redirect output to the main repository root. Worktrees managed by Claude Code are ephemeral — the data directory (`.ua/`, or legacy `.understand-anything/`) written there is destroyed when the session ends, taking the knowledge graph with it (issue #133). Detect a worktree by comparing `git rev-parse --git-dir` against `git rev-parse --git-common-dir`; in a normal checkout or submodule they resolve to the same path, in a worktree they differ and the parent of `--git-common-dir` is the main repo root.
+-
+-     ```bash
+-     COMMON_DIR=$(git -C "$PROJECT_ROOT" rev-parse --git-common-dir 2>/dev/null)
+-     GIT_DIR=$(git -C "$PROJECT_ROOT" rev-parse --git-dir 2>/dev/null)
+-     if [ -n "$COMMON_DIR" ] && [ -n "$GIT_DIR" ]; then
+-       COMMON_ABS=$(cd "$PROJECT_ROOT" && cd "$COMMON_DIR" 2>/dev/null && pwd -P)
+-       GIT_ABS=$(cd "$PROJECT_ROOT" && cd "$GIT_DIR" 2>/dev/null && pwd -P)
+-       if [ -n "$COMMON_ABS" ] && [ "$COMMON_ABS" != "$GIT_ABS" ]; then
+-         MAIN_ROOT=$(dirname "$COMMON_ABS")
+-         if [ -d "$MAIN_ROOT" ] && [ "${UNDERSTAND_NO_WORKTREE_REDIRECT:-0}" != "1" ]; then
+-           echo "[understand] Detected git worktree at $PROJECT_ROOT"
+-           echo "[understand] Redirecting output to main repo root: $MAIN_ROOT"
+-           echo "[understand] (Set UNDERSTAND_NO_WORKTREE_REDIRECT=1 to keep PROJECT_ROOT as the worktree.)"
+-           PROJECT_ROOT="$MAIN_ROOT"
+-         fi
+-       fi
+-     fi
+-     ```
+-
+-     Set `UNDERSTAND_NO_WORKTREE_REDIRECT=1` if you intentionally want a per-worktree graph (rare — most users want the redirect).
+-1.5. **Ensure the plugin is built.** Later phases invoke Node scripts that import `@understand-anything/core`. On a fresh install `packages/core/dist/` does not exist yet — build once.
+-
+-   **Important:** do **not** assume the plugin root is simply two directories above the skill path string. In many installations `~/.agents/skills/understand` is a symlink into the real plugin checkout. Prefer runtime-provided plugin roots first (for Claude), then fall back to universal symlinks, skill symlink resolution, and common clone-based install paths.
+-
+-   Resolve the plugin root like this. Substitute `<SKILL_DIR>` with this skill's directory (the base directory your platform reported when loading this skill) — this is how plugin installs with no fixed location, such as Devin's, are found:
+-
++1.5. **Check the runtime.** `PLUGIN_ROOT` and `<SKILL_DIR>` are the values the `understand` skill gave you. Later phases import the compiled core package. If this check fails, tell the user to run the skill's `scripts/setup.sh`, then **STOP**:
+    ```bash
+-   SKILL_DIR_RELATIVE=$(cd -P "<SKILL_DIR>" 2>/dev/null && cd ../.. && pwd || echo "")
+-   SKILL_REAL=$(realpath ~/.agents/skills/understand 2>/dev/null || readlink -f ~/.agents/skills/understand 2>/dev/null || echo "")
+-   SELF_RELATIVE=$([ -n "$SKILL_REAL" ] && cd "$SKILL_REAL/../.." 2>/dev/null && pwd || echo "")
+-   COPILOT_SKILL_REAL=$(realpath ~/.copilot/skills/understand 2>/dev/null || readlink -f ~/.copilot/skills/understand 2>/dev/null || echo "")
+-   COPILOT_SELF_RELATIVE=$([ -n "$COPILOT_SKILL_REAL" ] && cd "$COPILOT_SKILL_REAL/../.." 2>/dev/null && pwd || echo "")
+-
+-   PLUGIN_ROOT=""
+-   for candidate in \
+-     "${CLAUDE_PLUGIN_ROOT}" \
+-     "${DEVIN_PLUGIN_ROOT}" \
+-     "$SKILL_DIR_RELATIVE" \
+-     "$HOME/.understand-anything-plugin" \
+-     "$SELF_RELATIVE" \
+-     "$COPILOT_SELF_RELATIVE" \
+-     "$HOME/.codex/understand-anything/understand-anything-plugin" \
+-     "$HOME/.opencode/understand-anything/understand-anything-plugin" \
+-     "$HOME/.pi/understand-anything/understand-anything-plugin" \
+-     "$HOME/understand-anything/understand-anything-plugin"; do
+-     if [ -n "$candidate" ] && [ -f "$candidate/package.json" ] && [ -f "$candidate/pnpm-workspace.yaml" ]; then
+-       PLUGIN_ROOT="$candidate"
+-       break
+-     fi
+-   done
+-
+-   if [ -z "$PLUGIN_ROOT" ]; then
+-     echo "Error: Cannot find the understand-anything plugin root."
+-     echo "Checked:"
+-     echo "  - ${CLAUDE_PLUGIN_ROOT:-<unset CLAUDE_PLUGIN_ROOT>}"
+-     echo "  - ${DEVIN_PLUGIN_ROOT:-<unset DEVIN_PLUGIN_ROOT>}"
+-     echo "  - ${SKILL_DIR_RELATIVE:-<unresolved path derived from the skill directory>}"
+-     echo "  - $HOME/.understand-anything-plugin"
+-     echo "  - ${SELF_RELATIVE:-<unresolved path derived from ~/.agents/skills/understand>}"
+-     echo "  - ${COPILOT_SELF_RELATIVE:-<unresolved path derived from ~/.copilot/skills/understand>}"
+-     echo "  - $HOME/.codex/understand-anything/understand-anything-plugin"
+-     echo "  - $HOME/.opencode/understand-anything/understand-anything-plugin"
+-     echo "  - $HOME/.pi/understand-anything/understand-anything-plugin"
+-     echo "  - $HOME/understand-anything/understand-anything-plugin"
+-     echo "Make sure the plugin is installed correctly."
+-     exit 1
+-   fi
+-
+-   if [ ! -f "$PLUGIN_ROOT/packages/core/dist/index.js" ]; then
+-     cd "$PLUGIN_ROOT" && (pnpm install --frozen-lockfile 2>/dev/null || pnpm install) && pnpm --filter @understand-anything/core build
+-   fi
++   test -f "$PLUGIN_ROOT/packages/core/dist/index.js"
+    ```
+ 
+-   If `pnpm` is missing, report to the user: "Install Node.js ≥ 22 and pnpm ≥ 10, then re-run `/understand`."
+-
+ 1.7. **Resolve the data directory `$UA_DIR`.** All Understand-Anything artifacts live in the project's data directory. Resolve it once, now that `$PROJECT_ROOT` is known, and reuse `$UA_DIR` for every read and write in later phases:
+    ```bash
+    UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
+@@ -150,16 +69,13 @@ Determine whether to run a full analysis or incremental update.
+    ```bash
+    mkdir -p "$UA_DIR/intermediate"
+    mkdir -p "$UA_DIR/tmp"
++   [ -e "$UA_DIR/.gitignore" ] || printf '*\n' > "$UA_DIR/.gitignore"
+    ```
++   The `.gitignore` keeps the generated data out of the project's commits.
+ 3.1. **Purge stale trash dirs.** Phase 7 cleanup `mv`s scratch dirs into `.trash-<timestamp>/` rather than `rm -rf`ing them directly (see issue #301), so that destructive-action gates on hardened hosts don't trip on just-created paths. Reclaim the space here once the trash is older than 7 days — by this point any freshness-window check has long since stopped caring about those dirs:
+    ```bash
+    find "$UA_DIR/" -maxdepth 1 -type d -name '.trash-*' -mtime +7 -exec rm -rf {} + 2>/dev/null || true
+    ```
+-3.5. **Auto-update configuration:**
+-    - If `--auto-update` is in `$ARGUMENTS`: write `{"autoUpdate": true}` to `$UA_DIR/config.json`
+-    - If `--no-auto-update` is in `$ARGUMENTS`: write `{"autoUpdate": false}` to `$UA_DIR/config.json`
+-    - These flags only set the config — analysis proceeds normally regardless.
+-
+  3.6. **Language configuration:**
+     - Parse `$ARGUMENTS` for `--language <lang>` flag. If found, extract the language code.
+     - **Language code normalization:** Map friendly names to ISO codes:
+@@ -188,7 +104,7 @@ Determine whether to run a full analysis or incremental update.
+ 4. **Check for subdomain knowledge graphs to merge:**
+    List all `*knowledge-graph*.json` files in `$UA_DIR/` **excluding** `knowledge-graph.json` itself (e.g. `frontend-knowledge-graph.json`, `backend-knowledge-graph.json`). If any subdomain graphs exist, run the merge script bundled with this skill (located next to this SKILL.md file — use the skill directory path, not the project root):
+    ```bash
+-   python "<SKILL_DIR>/merge-subdomain-graphs.py" "$PROJECT_ROOT"
++   python3 "<SKILL_DIR>/merge-subdomain-graphs.py" "$PROJECT_ROOT"
+    ```
+    The script discovers subdomain graphs, loads the existing `knowledge-graph.json` as a base (if present), and merges everything into `knowledge-graph.json` (deduplicating nodes and edges). Report the merge summary to the user, then continue with the merged graph.
+ 
+@@ -250,7 +166,7 @@ Determine whether to run a full analysis or incremental update.
+    - Read the primary package manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml`) if it exists. Store as `$MANIFEST_CONTENT`.
+    - Capture the top-level directory tree:
+      ```bash
+-     find "$PROJECT_ROOT" -maxdepth 2 -type f -not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/dist/*' | head -100
++     git -C "$PROJECT_ROOT" ls-files -co --exclude-standard | awk -F/ 'NF<=2' | head -100
+      ```
+      Store as `$DIR_TREE`.
+    - Detect the project entry point by checking for common patterns (in order): `src/index.ts`, `src/main.ts`, `src/App.tsx`, `index.js`, `main.py`, `manage.py`, `app.py`, `wsgi.py`, `asgi.py`, `run.py`, `__main__.py`, `main.go`, `cmd/*/main.go`, `src/main.rs`, `src/lib.rs`, `src/main/java/**/Application.java`, `Program.cs`, `config.ru`, `index.php`. Store first match as `$ENTRY_POINT`.
+@@ -416,7 +332,7 @@ Include `scan-result.json.importFailures` in each affected batch's context. An u
+ 
+ Run the merge-and-normalize script bundled with this skill (located next to this SKILL.md file — use the skill directory path, not the project root):
+ ```bash
+-python "<SKILL_DIR>/merge-batch-graphs.py" "$PROJECT_ROOT"
++python3 "<SKILL_DIR>/merge-batch-graphs.py" "$PROJECT_ROOT"
+ ```
+ 
+ This script reads all `batch-*.json` files (including `batch-<i>-part-<k>.json` produced by file-analyzers that split their output) from `$UA_DIR/intermediate/`, then in one pass:
+@@ -444,7 +360,7 @@ Include the script's warnings in `$PHASE_WARNINGS` for the reviewer.
+ 3. Run the merge script in both cases:
+ 
+    ```bash
+-   python "<SKILL_DIR>/merge-batch-graphs.py" "$PROJECT_ROOT"
++   python3 "<SKILL_DIR>/merge-batch-graphs.py" "$PROJECT_ROOT"
+    ```
+ 
+ The merge combines `batch-existing.json` with any fresh batch output. Its import recovery reads the already-refreshed `scan-result.json`, so added and removed imports are reflected during this same run. Require a successful exit as well as `assembled-graph.json` before continuing. A failed merge can deliberately leave an incomplete candidate for diagnosis.
+@@ -894,10 +810,8 @@ Report to the user: `[Phase 7/7] Saving knowledge graph...`
+    - Code lessons written (detailed / overview-only counts; report when skipped)
+    - Any warnings from the reviewer
+    - Path to the output file: `$UA_DIR/knowledge-graph.json`
+-   - Unless `~/.understand-anything/cloud.json` exists (the user already publishes to the cloud), one closing line in the output language: the graph can be shared as a link, or privately with a team, with the `understand-publish` skill (`/understand-publish` on most platforms); public graphs are free — https://understand-anything.com/pricing
+-   - The update notice, if any: run `node "$PLUGIN_ROOT/hooks/update-check.mjs"`. If it prints a line, end the summary with it (translate the sentence into the output language if needed, but keep version numbers, commands and links unchanged). It prints nothing when the plugin is current, the check is turned off, or GitHub is unreachable; never report its silence as an error.
+ 
+-4. After successful publication, automatically launch the dashboard by invoking the `/understand-dashboard` skill.
++4. Return to the `understand` skill to open the map.
+ 
+ ---
+ 
+@@ -908,7 +822,7 @@ Report to the user: `[Phase 7/7] Saving knowledge graph...`
+ - After the second failed file-analysis attempt, record failures using the Phase 2 protocol and continue with successful files. Each invocation has at most one automatic retry per failed dispatch.
+ - After an architecture, tour, or optional LLM review dispatch fails twice during a full run, execute `node "<SKILL_DIR>/record-phase-failure.mjs" "$PROJECT_ROOT" <architecture|tour|review> "<actual failure reason>"`. For incremental architecture/tour failures use `record-incremental-failure.mjs` with the same arguments. Use empty arrays for failed layers/tour; do not reuse stale output. Continue to deterministic validation and publication. When the tour fails, skip lessons and remove the previously served lessons only after successful graph publication.
+ - For a failed review of an already published graph, run `node "<SKILL_DIR>/finalize-review.mjs" "$PROJECT_ROOT" --failure "<actual failure reason>"`. This preserves the published graph content and records the review failure; do not publish the failed review candidate.
+-- A partial graph is publishable only when every expected file is accounted for and at least one file completed. Finalizers persist `analysis.status`, coverage, failed files, stages and reasons in the graph; fingerprints cover completed files only. Report the saved status and counts, then launch the Dashboard. A subsequent `/understand` retries pending work even at unchanged HEAD.
++- A partial graph is publishable only when every expected file is accounted for and at least one file completed. Finalizers persist `analysis.status`, coverage, failed files, stages and reasons in the graph; fingerprints cover completed files only. Report the saved status and counts, then open the map. A subsequent `/understand` retries pending work even at unchanged HEAD.
+ - Wrong project roots, unreadable source snapshots, changed source inventories/commits, mismatched run receipts, invalid graph data, and missing unaccounted inputs stop publication immediately. Preserve intermediate files and keep the published graph unchanged.
+ - Report any skipped phases or errors in the final summary so the user knows what happened.
+ - NEVER silently drop errors. Every failure must be visible in the final report.
+diff --git a/understand-anything-plugin/skills/understand/scan-project.mjs b/understand-anything-plugin/skills/understand/scan-project.mjs
+index c04c328..98d7439 100644
+--- a/understand-anything-plugin/skills/understand/scan-project.mjs
++++ b/understand-anything-plugin/skills/understand/scan-project.mjs
+@@ -65,7 +65,6 @@ import {
+   existsSync,
+   lstatSync,
+   readFileSync,
+-  readdirSync,
+   realpathSync,
+   statSync,
+   writeFileSync,
+@@ -514,74 +513,14 @@ function enumerateViaGit(projectRoot) {
+ }
+ 
+ /**
+- * Recursive directory walker — fallback when `git ls-files` is unavailable
+- * (no git, not a repo, or git refused). Skips hard-coded "obviously bad"
+- * directory names BEFORE invoking the ignore filter so we don't waste cycles
+- * descending into `node_modules/` etc. on huge trees.
+- *
+- * Yields project-relative POSIX paths in directory-sorted order so the
+- * output is deterministic without an extra sort pass.
+- */
+-function enumerateViaWalk(projectRoot) {
+-  // Hard skip — these directories are universally non-source and skipping
+-  // at the walker level avoids materializing thousands of node_modules
+-  // paths before the ignore filter drops them. The ignore filter still
+-  // runs on everything else.
+-  const HARD_SKIP_DIRS = new Set([
+-    'node_modules',
+-    '.git',
+-    '.svn',
+-    '.hg',
+-    '__pycache__',
+-  ]);
+-
+-  const out = [];
+-
+-  function walk(absDir) {
+-    let entries;
+-    try {
+-      entries = readdirSync(absDir, { withFileTypes: true });
+-    } catch (err) {
+-      process.stderr.write(
+-        `Warning: scan-project: ${toPosix(relative(projectRoot, absDir)) || '.'} ` +
+-        `— directory read failed (${err.message}) — subtree skipped\n`,
+-      );
+-      return;
+-    }
+-    // Sort deterministically by name; mix files and dirs together so the
+-    // final output (after the path sort) is identical regardless of
+-    // OS-specific readdir order.
+-    entries.sort((a, b) => compareStableStrings(a.name, b.name));
+-    for (const ent of entries) {
+-      if (ent.isDirectory()) {
+-        if (HARD_SKIP_DIRS.has(ent.name)) continue;
+-        walk(join(absDir, ent.name));
+-      } else if (ent.isFile()) {
+-        const rel = toPosix(relative(projectRoot, join(absDir, ent.name)));
+-        if (rel) out.push(rel);
+-      }
+-      // Symlinks intentionally ignored — git ls-files doesn't follow them
+-      // either, and following them is a classic recursion-bomb footgun.
+-    }
+-  }
+-
+-  walk(projectRoot);
+-  return out;
+-}
+-
+-/**
+- * Enumerate all candidate files in `projectRoot`. Tries git ls-files first;
+- * falls back to a recursive walk if git is unavailable or this is not a
+- * repo. Returns an array of project-relative POSIX paths in unspecified
++ * Enumerate all candidate files in `projectRoot` with git ls-files, and throw
++ * when it fails: a plain walk would read ignored files. Returns an array of project-relative POSIX paths in unspecified
+  * order — caller is responsible for sorting + filtering.
+  */
+ function enumerateFiles(projectRoot) {
+   const fromGit = enumerateViaGit(projectRoot);
+   if (fromGit !== null) return fromGit;
+-  process.stderr.write(
+-    `scan-project: git ls-files unavailable — falling back to recursive walk\n`,
+-  );
+-  return enumerateViaWalk(projectRoot);
++  throw new Error('git ls-files failed. Run /understand inside a Git repository so .gitignore keeps private files out of the scan');
+ }
+ 
+ // ---------------------------------------------------------------------------
