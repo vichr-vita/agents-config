@@ -14,7 +14,6 @@ from skill_metadata import read_skill_frontmatter
 # Skills with side effects or a mode switch. The agent must not start these on its own.
 USER_INVOKED = {
     "configure-agents",
-    "director",
     "ponytail-review",
     "setup-github-project",
     "ui-implement",
