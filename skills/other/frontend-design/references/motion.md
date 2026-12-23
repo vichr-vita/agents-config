@@ -1,3 +1,4 @@
+<!-- The timing and hover rules are adapted from Impeccable `animate.md` (Apache-2.0). Changed; see ../licenses/NOTICE.md. -->
 # Motion
 
 Motion runs once or answers an interaction. Loading skeletons stay static, and a running request says so in text, such as "Saving…". A pattern that would loop runs once, on interaction, or tied to scroll, and is still the rest of the time.
@@ -8,6 +9,19 @@ Motion runs once or answers an interaction. Loading skeletons stay static, and a
 
 - **Give every animation a reason you can say in one sentence:** it shows what matters first, reveals a sequence the story needs, confirms an action, or shows that something changed. "It looked cool" is not a reason. Leave informational sections still.
 - **Motion you claim must exist.** If the plan or your reply says something moves, it moves in the browser. When you cannot finish it, ship a clean static page instead of half-built motion with cut-off triggers, jumpy entrances, or missing cleanup.
+
+## Timing
+
+| Duration | Use |
+| --- | --- |
+| 100 to 150 ms | Direct feedback to a press or toggle |
+| 150 to 300 ms | Routine state changes and view transitions |
+| 300 to 500 ms | A large overlay or a layout that rearranges |
+| 500 to 800 ms | The one entrance the page is built around |
+
+- An exit is faster than its entrance.
+- Arrivals slow down naturally, for example with `cubic-bezier(0.16, 1, 0.3, 1)`.
+- On hover, keep the pointer target still and move a child inside it: `.card:hover .card-surface { transform: translateY(-2px) }`. An element that moves itself slips out from under the pointer and flickers.
 
 ## Implement
 

@@ -1,14 +1,18 @@
+<!-- The depths and the wiring rule are adapted from Hallmark `redesign.md` (MIT). Changed; see ../licenses/NOTICE.md. -->
 # Redesign
 
 Work out what the existing site is worth before changing how it looks. The usual failure is treating a refresh as a new build.
 
 ## Choose how far to go
 
-- **Evolve:** the structure, content, and search ranking are sound. Modernize gradually with levers 1 to 4 below.
-- **Overhaul:** the visual debt is structural, such as no consistent system or a broken mobile layout. Give the existing content a new visual language.
-- **New build:** the brand itself is changing, or the user asked to start from scratch.
+| Depth | Fits when | Stays | Changes |
+| --- | --- | --- | --- |
+| **Polish** | "Keep our look", "only fix what looks generated" | The system and the layout | Only the faults. Follow [refine.md](refine.md) |
+| **Restyle** | Structure, content, and search ranking are sound | The layout | Color, type, radius, shadow, motion, controls: levers 1 to 4 below |
+| **Full** | The visual debt is structural, such as no consistent system or a broken mobile layout | Content and wiring | The system and the composition |
+| **New build** | The brand itself is changing, or the user asked to start from scratch | The facts | Everything else |
 
-When the request does not say, take the lightest one that solves the complaint, and name it in your reply.
+When the request does not say, take the lightest depth that solves the complaint, and name it in your reply. Do not blend depths: a polish that finds the idea wrong says so and recommends the full redesign. An existing `DESIGN.md` is the system at every depth.
 
 ## Audit first
 
@@ -29,6 +33,7 @@ Change these only with the user's explicit approval:
 - The structure of the site and the labels in its main navigation.
 - Form field names and order, because analytics and autofill depend on them.
 - The logo and wordmark.
+- Facts, claims, names, prices, dates, and quotes. Carry them over as found, add none, and list the doubtful ones in your reply.
 - Legal, consent, and cookie text.
 
 Keep these through the work:
@@ -36,7 +41,7 @@ Keep these through the work:
 - The brand's own colors, read from the project before you apply any color rule. A brand that is already purple stays purple.
 - The voice of the copy. A visual refresh is not a rewrite.
 - Focus states, alt text, keyboard paths, and contrast that already work.
-- Buttons, fields, and section IDs that analytics events depend on.
+- The wiring: links, handlers, IDs, test hooks, scripts, and the names analytics events depend on. Edit markup inside the component that owns it.
 
 ## Levers, in order
 
