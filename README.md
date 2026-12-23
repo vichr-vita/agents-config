@@ -24,6 +24,7 @@ The installer writes:
 
 - `AGENTS.md` to `~/.claude/rules/agents-config.md`, which leaves `~/.claude/CLAUDE.md` free for local imports.
 - `agents/adversarial-reviewer.md` to `~/.claude/agents/`.
+- `hooks/openrouter-sign-off.py` to `~/.claude/hooks/`.
 - Each skill to `~/.claude/skills/`.
 - `AGENTS.md` to `~/.codex/AGENTS.md`.
 - The adversarial reviewer, converted to TOML, to `~/.codex/agents/adversarial-reviewer.toml`. It inherits the session's model and sandbox.
@@ -43,9 +44,33 @@ The command adds the `PreToolUse` hook to `settings.json`, keeps your existing s
 
 The hook leaves `git push --force` and `git reset --hard` unrewritten, so the deny rules below still match them.
 
+## OpenRouter sign-off
+
+OpenRouter models are billed per token, so `hooks/openrouter-sign-off.py` makes Claude Code ask before a call that runs or selects one. It checks shell commands and the T3 Code tools that start work on a model. It also asks when it cannot tell which model a call would use, for example when `opencode run` has no `--model`.
+
+The installer places the script, but Claude Code runs it only once it is registered in `~/.claude/settings.json`. Add this entry to the `hooks.PreToolUse` list, next to the RTK entry, and start a new session:
+
+```json
+{
+  "matcher": "Bash|Monitor|mcp__t3-code__.*",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "~/.claude/hooks/openrouter-sign-off.py",
+      "timeout": 10,
+      "onFailure": "block"
+    }
+  ]
+}
+```
+
+`onFailure` needs Claude Code 2.1.295 or later. It blocks the call when the script is missing, crashes, or times out. Without it, the call would go through. `./scripts/verify.sh` prints a warning when the entry is missing or incomplete.
+
+The hook guards against an agent picking a paid model by habit, not against one that works around it. It does not see what a script file, a Python or Node program, or a running OpenCode server does, and it does not read the models set for OpenCode's own agents. Codex and OpenCode do not run Claude Code hooks, so there only the rule in `AGENTS.md` applies. To enforce it, remove the OpenRouter credential from OpenCode or set a spending limit on the key.
+
 ## Checks
 
-`tests/test-skill-metadata.py` and `tests/test-installer.sh` run in CI on pull requests and on pushes to `master`. Run them locally with the same commands.
+`tests/test-skill-metadata.py` and `tests/test-installer.sh` run in CI on pull requests and on pushes to `master`. The installer test also runs `tests/test-openrouter-hook.py`. Run them locally with the same commands.
 
 ## Managed and local files
 
