@@ -1,38 +1,42 @@
 ---
 name: web-design-guidelines
-description: Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or "check my site against best practices".
+description: Review existing UI code and report findings, without changing it. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or "check my site against best practices". To build or change UI, use `frontend-design`.
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
   argument-hint: <file-or-pattern>
 ---
 
-# Web Interface Guidelines
+# Web interface review
 
-Review files for compliance with Web Interface Guidelines.
+Report what is wrong and leave the files as they are. Fix findings only when the user asks, and load `frontend-design` first when you do.
 
-## How It Works
+## Steps
 
-1. Fetch the latest guidelines from the source URL below
-2. Read the specified files (or prompt user for files/pattern)
-3. Check against all rules in the fetched guidelines
-4. Output findings in the terse `file:line` format
+1. Find what to review: the files or page the user named, otherwise the UI files changed on the current branch. Ask only when neither gives you a target.
+2. Read the project's `DESIGN.md` and instructions, then the overrides below, then [`references/web-interface-guidelines.md`](references/web-interface-guidelines.md). That file is a pinned copy of Vercel's guidelines, so do not download a newer one. `$ARGUMENTS` in it means your target.
+3. Check every rule against every target file. For pills, tables, and nested corners, also use the review mode of `pill-design`, `table-design`, and `../frontend-design/references/concentric-radius.md`.
+4. When the page can run, open it at 320, 375, and 390 px and on desktop. Look for sideways scrolling, clipped content, and controls you cannot reach.
+5. Report in the format below. The review is done when each target file has findings or a pass.
 
-## Guidelines Source
+## Overrides
 
-Fetch fresh guidelines before each review:
+The project's design language wins over all of these rules. These local rules win over the pinned file where the two disagree:
 
-```
-https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md
-```
+| Pinned rule | Do this instead |
+| --- | --- |
+| "spinner during request" | Static text on the control, such as "Saving…". Report spinners and other endless animation |
+| "Avoid unwanted scrollbars: `overflow-x-hidden` on containers" | Find the element that is too wide. Report `overflow-x: hidden` or `clip` that masks it |
+| "Muted decorative loops", "Short non-essential loops", `<video autoplay muted loop playsinline>` | Report decorative loops. Video plays once or when the user starts it |
+| "Title Case for headings/buttons" | Sentence case |
+| "Curly quotes" | Straight quotes, as `unslop` says |
+| `truncate`, `line-clamp-*` | Prefer wrapping. Report shortened text whose full version cannot be reached |
 
-Use WebFetch to retrieve the latest rules. The fetched content contains all the rules and output format instructions.
+## Report format
 
-## Usage
+Order findings by their effect on the user, across all files:
 
-When a user provides a file or pattern argument:
-1. Fetch guidelines from the source URL above
-2. Read the specified files
-3. Apply all rules from the fetched guidelines
-4. Output findings using the format specified in the guidelines
+1. **Blocks:** someone cannot finish a task or reach a control.
+2. **Hinders:** the task works, but slowly, confusingly, or with an accessibility failure.
+3. **Minor:** a visible or technical flaw that costs the user little.
 
-If no files specified, ask the user which files to review.
+Write each finding as one line: `file:line`, the problem, and the fix when it is not obvious. This order replaces the grouping by file in the pinned copy. End with the files that passed and anything you could not check.
