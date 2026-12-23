@@ -1,6 +1,6 @@
 ---
 name: reporting
-description: House style for reports the user (Vít) reads, such as findings, summaries, plans, comparisons, status pages, and mocks rendered as HTML, Markdown, an Artifact, or a Planpost page. Use when the report's reader is the user.
+description: House style for reports the user (Vít) reads, such as findings, summaries, plans, comparisons, status pages, and mocks rendered as HTML, Markdown, an Artifact, or a Planpost page. Use when the report's reader is the user, or to draw a diagram for any reader.
 ---
 
 # Reporting
@@ -13,6 +13,8 @@ A report is a rendered document about work: something to read and act on, not sh
 - **Someone else is the reader** (a team, a client, a reviewer, a public audience): use the project's design language, as the global visual rules describe. The house style is Vít's preference and stays out of their documents.
 
 When a report is for both Vít and others, it is for others.
+
+Before drawing boxes and arrows for any reader, read [diagrams](references/diagrams.md). The house style below still applies only when Vít is the reader.
 
 ## House style
 

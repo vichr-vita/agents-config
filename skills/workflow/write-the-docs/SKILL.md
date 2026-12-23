@@ -20,7 +20,8 @@ Investigate gaps instead of filling them with plausible claims.
 Keep product help and diagrams in the reader's task language. Do not turn
 implementation choices or a requested architecture method into product content.
 Retain technical detail in developer documentation and developer tool
-interfaces where the reader needs it.
+interfaces where the reader needs it. Before drawing a diagram, load the
+`reporting` skill and follow its `references/diagrams.md`, without its house style.
 
 Choose a page purpose and a clear boundary. For a tutorial, establish the
 starting conditions and a result the reader can recognize. For a reference,

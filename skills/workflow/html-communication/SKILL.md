@@ -35,7 +35,7 @@ Create one self-contained HTML file, capped at 512 KB.
 
 - Style it with the `reporting` skill: its house style when Vít is the reader, the project's design language otherwise.
 - Make it mobile-readable with a responsive viewport and no fixed-width layout.
-- Use semantic HTML, inline CSS, inline SVG, and HTTPS or data-URL images.
+- Use semantic HTML, inline CSS, inline SVG, and HTTPS or data-URL images. Before drawing a diagram, read `references/diagrams.md` in the `reporting` skill.
 - Use an inline classic script only when interactivity materially helps. Keep scripted pages useful without JavaScript; the sandbox blocks storage, fetch, workers, frames, forms, and popups.
 - In script-free files, give external links `target="_blank"` and `rel="noopener noreferrer"`. If any script exists, omit `target="_blank"`.
 
