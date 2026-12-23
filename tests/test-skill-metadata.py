@@ -9,6 +9,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts/lib"))
 
 from skill_metadata import read_skill_frontmatter
+from verify import check_codex_metadata
 
 
 # Skills with side effects or a mode switch. The agent must not start these on its own.
@@ -18,6 +19,7 @@ USER_INVOKED = {
     "setup-github-project",
     "ui-implement",
     "ui-init",
+    "understand",
     "ux-details",
 }
 
@@ -49,6 +51,27 @@ class SkillInvocationTest(unittest.TestCase):
         for name in sorted(USER_INVOKED):
             with self.subTest(skill=name):
                 self.assertEqual(read_skill_frontmatter(skills[name]).get("disable-model-invocation"), "true")
+
+
+class CodexMetadataTest(unittest.TestCase):
+    def check_skill(self, values: dict[str, str], metadata: str) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            skill = Path(directory) / "example/SKILL.md"
+            openai = skill.parent / "agents/openai.yaml"
+            openai.parent.mkdir(parents=True)
+            openai.write_text(metadata)
+            check_codex_metadata(skill, values)
+
+    def test_accepts_explicit_only_policy(self) -> None:
+        self.check_skill({"disable-model-invocation": "true"}, "policy:\n  allow_implicit_invocation: false\n")
+
+    def test_rejects_skill_without_the_flag(self) -> None:
+        with self.assertRaisesRegex(AssertionError, "user-invoked"):
+            self.check_skill({}, "policy:\n  allow_implicit_invocation: false\n")
+
+    def test_rejects_policy_that_allows_implicit_invocation(self) -> None:
+        with self.assertRaisesRegex(AssertionError, "implicit invocation"):
+            self.check_skill({"disable-model-invocation": "true"}, "policy:\n  allow_implicit_invocation: true\n")
 
 
 if __name__ == "__main__":

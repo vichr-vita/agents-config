@@ -14,6 +14,7 @@ from skill_metadata import read_skill_frontmatter
 
 
 REPO = Path(__file__).resolve().parents[2]
+CODEX_EXPLICIT_ONLY = "policy:\n  allow_implicit_invocation: false\n"
 
 
 def check(condition: bool, message: str) -> None:
@@ -32,6 +33,17 @@ def frontmatter(skill: Path) -> dict[str, str]:
     check(bool(values.get("name")), f"skill name exists {label}")
     check("description" in values, f"skill description exists {label}")
     return values
+
+
+def check_codex_metadata(skill: Path, values: dict[str, str]) -> None:
+    """Allow agents/openai.yaml only where it repeats a skill's disable-model-invocation flag for Codex."""
+    name = skill.parent.name
+    metadata = skill.parent / "agents/openai.yaml"
+    if not metadata.exists():
+        check(True, f"no Codex metadata in {name}")
+        return
+    check(values.get("disable-model-invocation") == "true", f"Codex metadata belongs to a user-invoked skill {name}")
+    check(metadata.read_text() == CODEX_EXPLICIT_ONLY, f"Codex metadata only turns off implicit invocation in {name}")
 
 
 def rtk_hook_registered(settings: Path) -> bool:
@@ -53,7 +65,7 @@ def main() -> int:
         check(values["name"] not in skill_ids, f"unique skill ID {values['name']}")
         skill_ids.add(values["name"])
         check("harnesses" not in values, f"no harness include-list in {directory_name}")
-        check(not (skill.parent / "agents/openai.yaml").exists(), f"no Codex metadata in {directory_name}")
+        check_codex_metadata(skill, values)
 
     reviewer = REPO / "agents/adversarial-reviewer.md"
     reviewer_text = reviewer.read_text()
