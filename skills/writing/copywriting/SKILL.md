@@ -1,6 +1,6 @@
 ---
 name: copywriting
-description: Writes and rewrites marketing copy, such as homepage, landing, pricing, and feature pages or ads. Also use when choosing which headline, promise, or message to lead with. Not for in-app text, documentation, or other prose.
+description: Use when writing or rewriting marketing copy or choosing its headline or message, not for in-app text or docs.
 metadata:
   version: 2.4.1
 ---

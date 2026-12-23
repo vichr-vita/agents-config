@@ -1,6 +1,6 @@
 ---
 name: formal-verification
-description: Check a property across every ordering or input with a model checker or code verifier, and keep that check in step with the code. Use for bugs that depend on the order of events (races, retries, leases, out-of-order messages), when asked to model-check or prove an invariant, or when code under an existing verify skill changed.
+description: Use for bugs that depend on event order, such as races or retries, to prove an invariant, or when code under a verify skill changed.
 ---
 
 # Formal verification

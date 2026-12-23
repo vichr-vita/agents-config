@@ -1,6 +1,6 @@
 ---
 name: prototype
-description: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
+description: Use when the user wants to try out a state model, some logic, or what a UI could look like before building it for real.
 ---
 
 # Prototype

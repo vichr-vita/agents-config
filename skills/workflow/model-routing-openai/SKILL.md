@@ -1,6 +1,6 @@
 ---
 name: model-routing-openai
-description: Selects the OpenAI model and reasoning effort for each Codex subagent assignment. Use before every subagent spawn, including nested delegation and reviewers, and when reassessing an existing assignment's model or effort.
+description: Use before every sub-agent spawn in Codex or on an OpenAI model, including nested agents and reviewers, and when reassessing a model or effort.
 user-invocable: false
 ---
 

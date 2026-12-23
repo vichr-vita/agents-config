@@ -1,6 +1,6 @@
 ---
 name: pill-design
-description: Style pill-shaped UI components so the icon sits concentric in the round end and the text spacing looks even. Use when creating, styling, or reviewing a pill or rounded button, chip, tag, or badge.
+description: Use when creating, styling, or reviewing a pill, rounded button, chip, tag, or badge.
 ---
 
 # Pill design

@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", wants integration tests, or asks for more test coverage.
+description: Use when building or fixing something test-first, or when asked for integration tests or more test coverage.
 ---
 
 # Test-Driven Development

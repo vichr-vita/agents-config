@@ -1,7 +1,7 @@
 ---
 name: prompt-master
 version: 1.8.2
-description: Writes or improves a prompt that the user will paste into an AI tool. Use when the user asks to write, fix, adapt, or break down a prompt for a chat model, coding agent, or image, video, voice, or automation tool. Not for doing the task the prompt describes, briefing sub-agents, or writing skills and AGENTS.md files.
+description: Use when asked to write or improve a prompt the user will paste into an AI tool, not for sub-agent briefs or skills.
 ---
 
 ## Local precedence

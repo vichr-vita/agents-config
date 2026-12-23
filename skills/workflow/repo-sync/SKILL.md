@@ -1,6 +1,6 @@
 ---
 name: repo-sync
-description: Synchronize Git work across machines when starting, resuming, or finishing authorized work in any project with a remote. Fetch and safely integrate remote changes, then commit and push ready work branches. Read-only questions do not authorize synchronization.
+description: Use when starting, resuming, or finishing authorized work in any Git project with a remote, not for read-only questions.
 ---
 
 # Repository synchronization

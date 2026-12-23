@@ -1,6 +1,6 @@
 ---
 name: html-communication
-description: When the user asks for an HTML writeup of work (NOT as part of the codebase), use this skill to create and always upload it to Planpost. Also useful for reading plans.vichr.me and postplan.dev URLs.
+description: Use for a write-up of work as HTML or on Planpost, not product HTML, and to read plans.vichr.me or postplan.dev links.
 metadata:
   platform: [darwin, linux]
   scope: fleet

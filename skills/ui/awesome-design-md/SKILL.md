@@ -1,6 +1,6 @@
 ---
 name: awesome-design-md
-description: Use curated DESIGN.md files from popular websites to give AI coding agents instant design system context for building pixel-perfect UI.
+description: Use when adding a DESIGN.md to a project or matching the style of a well-known site such as Stripe or Linear.
 when_to_use: Use when adding a DESIGN.md to a project, matching a popular website's style such as Stripe, Vercel, or Linear, or giving an agent design context.
 ---
 

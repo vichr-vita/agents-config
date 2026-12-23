@@ -1,6 +1,6 @@
 ---
 name: write-the-docs
-description: Writes, edits, and reviews software documentation using the Write the Docs guide. Use for READMEs, tutorials, how-to guides, reference and API docs, release notes, troubleshooting, documentation maintenance, or new docs sites.
+description: Use when writing, editing, or reviewing software documentation, such as a README, guide, API reference, or release notes.
 ---
 
 # Write the docs

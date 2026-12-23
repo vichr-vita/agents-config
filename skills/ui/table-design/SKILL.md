@@ -1,6 +1,6 @@
 ---
 name: table-design
-description: Design UI data tables so rows read at a glance and say what to do next. Use when designing, building, or reviewing a table or data grid in a UI, such as an HTML table or TanStack Table, including its mobile layout.
+description: Use when designing, building, or reviewing a table or data grid in a UI.
 ---
 
 # Table design

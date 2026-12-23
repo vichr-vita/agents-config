@@ -1,6 +1,6 @@
 ---
 name: reporting
-description: House style for reports the user (Vít) reads, such as findings, summaries, plans, comparisons, status pages, and mocks rendered as HTML, Markdown, an Artifact, or a Planpost page. Use when the report's reader is the user, or to draw a diagram for any reader.
+description: Use when making a report, plan, comparison, or mock-up for the user to read, or drawing a diagram for any reader.
 ---
 
 # Reporting

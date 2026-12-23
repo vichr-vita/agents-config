@@ -1,6 +1,6 @@
 ---
 name: observability-logging
-description: Use when adding or reviewing application logging in Go backend services, especially structured logs, HTTP request logs, error logging, log context, redaction, low-cardinality metrics, or targeted profiling
+description: Use when adding or reviewing logging, metrics, or profiling in a Go backend service.
 ---
 
 # Observability Logging
