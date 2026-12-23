@@ -1,6 +1,6 @@
 ---
 name: model-routing
-description: Selects the model and reasoning effort for each sub-agent assignment. Use before every sub-agent spawn, including nested delegation and reviewers, and when reassessing an existing assignment's model or effort.
+description: Use before every sub-agent spawn, including nested agents and reviewers, and when reassessing a model or effort. For OpenAI models, use model-routing-openai.
 user-invocable: false
 ---
 
