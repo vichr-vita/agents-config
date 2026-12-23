@@ -55,16 +55,21 @@ class SkillInvocationTest(unittest.TestCase):
 
 
 class CodexMetadataTest(unittest.TestCase):
-    def check_skill(self, values: dict[str, str], metadata: str) -> None:
+    def check_skill(self, values: dict[str, str], metadata: str | None) -> None:
         with tempfile.TemporaryDirectory() as directory:
             skill = Path(directory) / "example/SKILL.md"
             openai = skill.parent / "agents/openai.yaml"
             openai.parent.mkdir(parents=True)
-            openai.write_text(metadata)
+            if metadata is not None:
+                openai.write_text(metadata)
             check_codex_metadata(skill, values)
 
     def test_accepts_explicit_only_policy(self) -> None:
         self.check_skill({"disable-model-invocation": "true"}, "policy:\n  allow_implicit_invocation: false\n")
+
+    def test_rejects_user_invoked_skill_without_metadata(self) -> None:
+        with self.assertRaisesRegex(AssertionError, "has Codex metadata"):
+            self.check_skill({"disable-model-invocation": "true"}, None)
 
     def test_rejects_skill_without_the_flag(self) -> None:
         with self.assertRaisesRegex(AssertionError, "user-invoked"):

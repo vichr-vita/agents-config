@@ -68,6 +68,10 @@ The installer places the script, but Claude Code runs it only once it is registe
 
 The hook guards against an agent picking a paid model by habit, not against one that works around it. It does not see what a script file, a Python or Node program, or a running OpenCode server does, and it does not read the models set for OpenCode's own agents. Codex and OpenCode do not run Claude Code hooks, so there only the rule in `AGENTS.md` applies. To enforce it, remove the OpenRouter credential from OpenCode or set a spending limit on the key.
 
+## User-invoked skills
+
+A skill with `disable-model-invocation: true` starts only when you name it. Codex ignores that flag, so each of these skills also has an `agents/openai.yaml` that turns off implicit invocation. `./scripts/verify.sh` fails when a skill has one without the other.
+
 ## Checks
 
 `tests/test-skill-metadata.py` and `tests/test-installer.sh` run in CI on pull requests and on pushes to `master`. The installer test also runs `tests/test-openrouter-hook.py`. Run them locally with the same commands.

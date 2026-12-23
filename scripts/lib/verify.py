@@ -38,13 +38,13 @@ def frontmatter(skill: Path) -> dict[str, str]:
 
 
 def check_codex_metadata(skill: Path, values: dict[str, str]) -> None:
-    """Allow agents/openai.yaml only where it repeats a skill's disable-model-invocation flag for Codex."""
+    """Require agents/openai.yaml exactly where it repeats a skill's disable-model-invocation flag for Codex."""
     name = skill.parent.name
     metadata = skill.parent / "agents/openai.yaml"
-    if not metadata.exists():
-        check(True, f"no Codex metadata in {name}")
+    if values.get("disable-model-invocation") != "true":
+        check(not metadata.exists(), f"no Codex metadata in {name}, which is not user-invoked")
         return
-    check(values.get("disable-model-invocation") == "true", f"Codex metadata belongs to a user-invoked skill {name}")
+    check(metadata.exists(), f"user-invoked skill has Codex metadata agents/openai.yaml {name}")
     check(metadata.read_text() == CODEX_EXPLICIT_ONLY, f"Codex metadata only turns off implicit invocation in {name}")
 
 
