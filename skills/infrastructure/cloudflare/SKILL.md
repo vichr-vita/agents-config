@@ -1,6 +1,6 @@
 ---
 name: cloudflare
-description: Choose Cloudflare products for apps, APIs, agents, storage, networking, and security, then find the right skill or docs. Also use for DNS work: adding, changing, or troubleshooting DNS records and zones, including through the cf CLI.
+description: Use when choosing or building with Cloudflare products, or for any work on DNS records and zones.
 ---
 
 # Discover and build with Cloudflare

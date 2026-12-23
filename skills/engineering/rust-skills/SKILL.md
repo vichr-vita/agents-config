@@ -1,9 +1,6 @@
 ---
 name: rust-skills
-description: >
-  Rust coding guidelines (265 rules, 26 categories). Use when writing,
-  reviewing, or refactoring Rust code: ownership, errors, async, unsafe, API
-  design, performance, serde, testing, and anti-patterns.
+description: Use when writing, reviewing, or refactoring Rust code.
 license: MIT
 metadata:
   version: "1.5.1"

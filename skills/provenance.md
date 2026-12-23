@@ -36,6 +36,8 @@ Keep historical source notes and credits here rather than in skill entrypoints o
 | `apple-design` | Vendored skill with local adaptation | [`emilkowalski/skills`](https://github.com/emilkowalski/skills/tree/e8a175de22ae1e49370fc144c1f3bb9aeedf988d/skills/apple-design) at `e8a175de22ae1e49370fc144c1f3bb9aeedf988d`, with the MIT license. Replaced the canned initial response with guidance to follow the requested task and project UI constraints, and shortened the description. |
 | `pill-design` | Locally authored | Rules and CSS transcribed from an [Ariakit Instagram reel](https://www.instagram.com/reels/DgQdaYhCFeA/) on pill button geometry, checked December 1, 2026, and measured in Chromium 155. |
 
+The frontmatter descriptions of the skills an agent may choose on its own are local. They say only when to use the skill, so they differ from upstream even where a row above calls the skill unchanged or a snapshot.
+
 Categories organize this repository only. Installed skill IDs remain flat and come from each skill's directory name.
 
 Local attribution cleanup moves source appendices, author metadata, and promotional credits out of skill instructions and compiled guides. The upstream snapshots listed above identify the imported versions before these edits. License files and technical documentation links are preserved. Compiled `AGENTS.md` and `CLAUDE.md` copies from upstream are removed because `SKILL.md` and its reference files hold the same content. `awesome-design-md` also drops human install, preview, and contributing sections. `diagnosing-bugs` and `writing-for-agents` replace emphasis-based wording with concrete criteria.

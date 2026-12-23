@@ -1,6 +1,6 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Also reports what people have been saying about a tool, product, or topic lately, with dated sources. Use when the user wants a topic researched, docs or API facts gathered, recent opinion checked, or reading legwork delegated to a background agent.
+description: Use for researching a topic, gathering docs or API facts, or finding out what people say about something lately.
 ---
 
 Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.

@@ -1,6 +1,6 @@
 ---
 name: home-tailscale-network
-description: Use the private home Tailscale SSH mapping when the user asks to connect to or work on vichrbox.
+description: Use when connecting to or working on vichrbox.
 ---
 
 # Home Tailscale network

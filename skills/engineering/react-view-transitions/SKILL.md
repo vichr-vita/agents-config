@@ -1,6 +1,6 @@
 ---
 name: vercel-react-view-transitions
-description: React View Transition API guide (`<ViewTransition>`, `addTransitionType`, view transition CSS). Use for page and route transitions, shared element, enter/exit, and list reorder animations, including in Next.js.
+description: Use when animating route changes, shared elements, enter and exit, or list reordering in React or Next.js.
 license: MIT
 metadata:
   version: "1.0.0"

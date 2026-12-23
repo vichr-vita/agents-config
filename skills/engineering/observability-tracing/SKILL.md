@@ -1,6 +1,6 @@
 ---
 name: observability-tracing
-description: Use when adding or reviewing distributed tracing in Go backend services, especially OpenTelemetry spans, trace context propagation, sampling, span boundaries, or cross-service latency and failure debugging
+description: Use when adding or reviewing tracing in a Go backend service, or debugging latency or failures across services.
 ---
 
 # Observability Tracing

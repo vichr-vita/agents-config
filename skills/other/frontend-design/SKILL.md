@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Guidance for distinctive, intentional visual design and its verification when building or changing UI. Helps with aesthetic direction, typography, corner radius, and making choices that don't read as templated defaults.
+description: Use when designing front ends.
 ---
 
 # Frontend Design

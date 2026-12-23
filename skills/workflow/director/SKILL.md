@@ -1,6 +1,6 @@
 ---
 name: director
-description: Run the main agent as a conversational director who delegates execution to workers. Use only when the user or the project's instructions ask for director mode.
+description: Use only when the user or the project's instructions ask for director mode.
 ---
 
 # Director

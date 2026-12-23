@@ -1,6 +1,6 @@
 ---
 name: mental-contrasting
-description: Coaches a user through mental contrasting and WOOP, then uses vikunja-cli to turn their wish into a written Vikunja project with concrete tasks and repeating habits. Use when the user wants help pursuing a personal goal, overcoming a recurring obstacle, or revisiting a stalled wish through mental contrasting.
+description: Use when the user wants help pursuing a personal goal, getting past a recurring obstacle, or reviving a stalled wish.
 ---
 
 # Mental contrasting coach

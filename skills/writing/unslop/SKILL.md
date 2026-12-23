@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cuts AI tells from prose. Use when writing or editing text for people, including replies, PR descriptions, docs, and product copy.
+description: Use when writing or editing text for people, including replies, PR descriptions, docs, and product copy.
 ---
 
 # Unslop
