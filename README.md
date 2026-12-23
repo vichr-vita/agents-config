@@ -66,6 +66,8 @@ The installer places the script, but Claude Code runs it only once it is registe
 
 `onFailure` needs Claude Code 2.1.295 or later. It blocks the call when the script is missing, crashes, or times out. Without it, the call would go through. `./scripts/verify.sh` prints a warning when the entry is missing or incomplete.
 
+In link mode the script is a link into this checkout, so switching to a branch without `hooks/`, such as `master`, or reverting the hook should make Claude Code block every Bash, Monitor, and T3 Code call. This is the expected result of `onFailure: block`; it has not been triggered. Remove the entry from `~/.claude/settings.json` with an editor first or, if calls are already blocked, do that or switch the checkout back from a terminal outside Claude Code.
+
 The hook guards against an agent picking a paid model by habit, not against one that works around it. It does not see what a script file, a Python or Node program, or a running OpenCode server does, and it does not read the models set for OpenCode's own agents. Codex and OpenCode do not run Claude Code hooks, so there only the rule in `AGENTS.md` applies. To enforce it, remove the OpenRouter credential from OpenCode or set a spending limit on the key.
 
 ## User-invoked skills
