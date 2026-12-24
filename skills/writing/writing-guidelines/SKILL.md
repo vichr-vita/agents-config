@@ -1,6 +1,6 @@
 ---
 name: writing-guidelines
-description: Use when asked to review docs or prose for writing style, voice, or tone.
+description: Use only to check Vercel-specific docs against Vercel's writing guidelines.
 metadata:
   version: "1.0.0"
   argument-hint: <file-or-pattern>
@@ -9,6 +9,8 @@ metadata:
 # Writing Guidelines
 
 Review files for compliance with Writing Guidelines.
+
+Use this only for Vercel-specific docs, because the fetched rules contradict `unslop`, for example on curly quotes and bold labels. Other text belongs to `unslop`, and other software documentation to `write-the-docs`.
 
 ## How It Works
 
