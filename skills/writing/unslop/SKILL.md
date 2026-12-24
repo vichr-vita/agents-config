@@ -12,8 +12,8 @@ When guidance conflicts, follow the user's instructions, then the writer's own t
 ## Choose the job
 
 - **Compose.** Write from the user's facts, notes, and opinions. Specific material does more for a draft than any rule here. If a figure, a name, an event, or the user's view is missing, ask for it once or list the gap after the draft.
-- **Edit an AI draft.** Keep the supported facts and rewrite the rest freely. Check any anecdote or opinion with the user before keeping it.
-- **Edit a person's text.** Make the smallest edit that fixes the problem. Their word choices, repeated habits, bluntness, and rough edges are voice, even when a rule below names them. Return good text unchanged. If you can't tell who wrote it, use this job.
+- **Edit an AI draft.** Keep the supported facts and rewrite the rest freely, adding no claims of your own. A short result is fine. Check any anecdote or opinion with the user before keeping it.
+- **Edit a person's text.** Make the smallest edit that fixes the problem, and leave everything else as written, including casing, spacing, order, and hedges such as "sort of". Being asked to look something over is not a request to restyle it. Their word choices, repeated habits, bluntness, and rough edges are voice, even when a rule below names them. Return good text unchanged. If you can't tell who wrote it, use this job.
 - **Review.** Quote each problem, name it, and suggest a fix. Leave the text alone.
 
 ## Keep the meaning
